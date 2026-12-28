@@ -210,8 +210,8 @@
       <!-- Modal Scrollable Content -->
       <div class="overflow-y-auto flex-1">
         <!-- Full-Width Hero Banner -->
-        <div class="relative w-full h-56 sm:h-64 bg-slate-800 overflow-hidden">
-          <img id="modal-hero-img" src="" alt="" class="w-full h-full object-cover"
+        <div class="relative w-full h-56 sm:h-64 max-h-72 bg-slate-800 overflow-hidden">
+          <img id="modal-hero-img" src="" alt="" class="w-full h-full object-cover scale-[1.04]"
             onerror="this.classList.add('hidden'); document.getElementById('modal-hero-fallback').classList.remove('hidden');" />
           <div id="modal-hero-fallback" class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-forest via-slate-800 to-spice/80 text-white p-6 text-center">
             <span id="modal-hero-emoji" class="text-5xl mb-2">🍽️</span>
@@ -369,13 +369,13 @@
             <span id="cook-servings-badge" class="text-xs font-bold text-slate-500 dark:text-slate-400"></span>
           </div>
 
-          <div class="bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-md border border-slate-200 dark:border-slate-800">
-            <!-- Step Photo -->
-            <div id="cook-step-img-wrap" class="w-full max-h-72 bg-slate-100 dark:bg-slate-800 overflow-hidden flex items-center justify-center">
-              <img id="cook-step-img" src="" alt="" class="w-full h-full max-h-72 object-cover"
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center md:items-start gap-6">
+            <!-- Compact Framed Step Photo (never stretched past native resolution) -->
+            <div id="cook-step-img-wrap" class="w-56 h-56 sm:w-64 sm:h-64 shrink-0 rounded-2xl overflow-hidden shadow-md bg-slate-100 dark:bg-slate-800">
+              <img id="cook-step-img" src="" alt="" class="w-full h-full object-cover scale-[1.08]"
                 onerror="document.getElementById('cook-step-img-wrap').classList.add('hidden');" />
             </div>
-            <div class="p-6 sm:p-8">
+            <div class="flex-1 w-full text-left">
               <h3 id="cook-step-heading" class="text-2xl sm:text-3xl font-black text-forest dark:text-emerald-400 mb-3"></h3>
               <p id="cook-step-body" class="text-lg sm:text-2xl leading-relaxed font-medium text-slate-800 dark:text-slate-100"></p>
               <div id="cook-step-timers" class="mt-6 flex flex-wrap gap-2.5"></div>
@@ -1159,7 +1159,7 @@
           <!-- 16:10 Hero Cover Photo -->
           <div class="relative aspect-[16/10] w-full bg-slate-800 overflow-hidden">
             <img src="images/${meal.id}-hero.jpg" alt="${meal.title}" loading="lazy"
-              class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              class="w-full h-full object-cover scale-[1.04] group-hover:scale-[1.09] transition-transform duration-300"
               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
             <div class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-forest via-slate-800 to-spice/80 text-white p-4">
               <span class="text-4xl mb-1">${meal.emoji}</span>
@@ -1449,13 +1449,13 @@
     function renderModalSteps() {
       const meal = state.currentMeal;
       document.getElementById('modal-steps-list').innerHTML = meal.steps.map((s, i) => `
-        <div class="bg-white dark:bg-slate-800/60 rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-700/80 shadow-sm flex flex-col sm:flex-row">
-          <div class="sm:w-40 sm:shrink-0 bg-slate-100 dark:bg-slate-800 overflow-hidden">
+        <div class="bg-white dark:bg-slate-800/60 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm flex items-start gap-3.5 sm:gap-4">
+          <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-sm">
             <img src="images/${meal.id}-step${i + 1}.jpg" alt="Step ${i + 1}: ${s.title}" loading="lazy"
-              class="w-full h-44 sm:h-full object-cover"
+              class="w-full h-full object-cover scale-[1.08]"
               onerror="this.parentElement.classList.add('hidden');" />
           </div>
-          <div class="p-4 flex-1 flex flex-col justify-between gap-2">
+          <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
             <div>
               <div class="text-xs font-black uppercase tracking-wider text-spice mb-1">Step ${i + 1} • ${s.title}</div>
               <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${s.text}</p>
@@ -1568,12 +1568,12 @@
 
       // All Steps Overview
       document.getElementById('cook-all-view').innerHTML = steps.map((s, i) => `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row">
-          <div class="sm:w-44 sm:shrink-0 bg-slate-100 dark:bg-slate-800">
-            <img src="images/${meal.id}-step${i + 1}.jpg" alt="Step ${i + 1}" class="w-full h-44 sm:h-full object-cover"
+        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5">
+          <div class="w-32 h-32 sm:w-36 sm:h-36 shrink-0 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-sm">
+            <img src="images/${meal.id}-step${i + 1}.jpg" alt="Step ${i + 1}" class="w-full h-full object-cover scale-[1.08]"
               onerror="this.parentElement.classList.add('hidden');" />
           </div>
-          <div class="p-5 flex-1">
+          <div class="flex-1 w-full">
             <div class="text-xs font-black uppercase tracking-wider text-spice mb-1">Step ${i + 1}</div>
             <h4 class="text-xl font-black text-forest dark:text-emerald-400 mb-2">${s.title}</h4>
             <p class="text-base text-slate-700 dark:text-slate-200 leading-relaxed">${s.text}</p>
