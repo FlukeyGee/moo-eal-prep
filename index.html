@@ -1,1780 +1,1692 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Hello Marley Moo Moos — Moo-eal Prep</title>
-
-  <!-- PWA & Home Screen Meta Tags -->
-  <link rel="manifest" href="manifest.json" />
-  <link rel="icon" href="mascot.jpg" />
-  <link rel="apple-touch-icon" href="mascot.jpg" />
+  <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="theme-color" content="#0f172a" />
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <title>Hello Marley Moo Moos — Moo-eal Prep</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/jpeg" href="mascot.jpg" />
+  <link rel="apple-touch-icon" href="mascot.jpg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
-          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
           colors: {
-            cream: '#FAF7F2',
-            forest: { DEFAULT: '#1B4332', light: '#2D6A4F', dark: '#0F291E' },
-            spice: { DEFAULT: '#D96B27', light: '#EA8647', dark: '#B55318' }
+            brand: {
+              50: '#fff7ed',
+              100: '#ffedd5',
+              500: '#f97316',
+              600: '#ea580c',
+              700: '#c2410c',
+            },
+            forest: {
+              800: '#14532d',
+              900: '#0f3d22',
+            }
           }
         }
       }
-    }
+    };
   </script>
   <style>
-    body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-    }
-    ::-webkit-scrollbar { width: 6px; height: 6px; }
-    ::-webkit-scrollbar-thumb { background: rgba(27, 67, 50, 0.25); border-radius: 9999px; }
-    .dark ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.2); }
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-
-    @keyframes timerFlashOverlay {
-      0%, 100% { opacity: 0; }
-      20%, 60% { opacity: 0.75; }
-      40%, 80% { opacity: 0.2; }
+    @keyframes flashScreen {
+      0%, 100% { box-shadow: inset 0 0 0 0 rgba(249, 115, 22, 0); }
+      50% { box-shadow: inset 0 0 0 24px rgba(249, 115, 22, 0.85); }
     }
-    .animate-flash-overlay {
-      animation: timerFlashOverlay 1.2s ease-in-out 3;
-    }
+    .timer-flash { animation: flashScreen 0.65s ease-in-out 5; }
   </style>
 </head>
-<body class="bg-cream text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-200 selection:bg-spice/20">
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen pb-24 transition-colors duration-200">
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-[120] flex flex-col gap-2 pointer-events-none w-[92%] max-w-sm"></div>
-
-  <!-- Visual Screen Flash Overlay (Timer Done) -->
-  <div id="timer-flash-overlay" class="fixed inset-0 z-[110] pointer-events-none opacity-0 bg-spice/80 border-[14px] border-amber-300"></div>
-
-  <!-- ==================== STICKY HEADER ==================== -->
-  <header class="sticky top-0 z-30 bg-slate-900 text-white shadow-lg border-b border-slate-800">
-    <div class="max-w-5xl mx-auto px-4 pt-3.5 pb-3">
-      <div class="flex items-center justify-between gap-3">
-        <!-- Mascot Avatar + Brand -->
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="relative w-11 h-11 sm:w-12 sm:h-12 rounded-full overflow-hidden ring-2 ring-spice bg-slate-800 shrink-0 flex items-center justify-center shadow-md">
-            <img src="mascot.jpg" alt="Marley Mascot" class="w-full h-full object-cover"
-              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-            <!-- Graceful SVG Dog/Paw Fallback -->
-            <div class="hidden w-full h-full flex items-center justify-center bg-gradient-to-br from-forest to-slate-800 text-amber-300">
-              <svg class="w-7 h-7" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <circle cx="7" cy="9" r="2.2"/><circle cx="12" cy="7" r="2.3"/><circle cx="17" cy="9" r="2.2"/>
-                <path d="M12 11.2c-3.1 0-5.6 2.3-5.6 4.7 0 1.6 1.2 2.6 2.8 2.6 1.1 0 1.9-.5 2.8-.5s1.7.5 2.8.5c1.6 0 2.8-1 2.8-2.6 0-2.4-2.5-4.7-5.6-4.7z"/>
-              </svg>
-            </div>
-          </div>
-          <div class="min-w-0">
-            <h1 class="text-lg sm:text-xl font-black tracking-tight leading-tight truncate">Moo-eal Prep</h1>
-            <p class="text-[11px] sm:text-xs text-slate-300 font-medium truncate">Hello Marley Moo Moos • 4-Week Family Hub</p>
-          </div>
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-4xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl overflow-hidden border-2 border-orange-500/80 shadow-md shrink-0 bg-slate-800 flex items-center justify-center">
+          <img src="mascot.jpg" alt="Marley Mascot" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <span class="hidden text-xl">🐾</span>
         </div>
-
-        <!-- Dark/Light Theme Toggle -->
-        <button onclick="toggleDarkMode()" aria-label="Toggle Theme"
-          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 active:scale-95 transition flex items-center gap-1.5 text-xs font-bold shrink-0">
-          <span id="dark-mode-icon" class="text-base">🌙</span>
-          <span id="dark-mode-label" class="hidden sm:inline">Dark</span>
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-orange-500 leading-none mb-0.5">Hello Marley Moo Moos</p>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight truncate">Moo-eal Prep</h1>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="themeToggle" onclick="toggleTheme()" class="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-lg transition" title="Toggle Light/Dark Mode">
+          🌙
         </button>
       </div>
+    </div>
 
-      <!-- 3 Main Navigation Tabs -->
-      <nav class="mt-3 grid grid-cols-3 gap-1.5 bg-slate-950/70 p-1 rounded-2xl border border-slate-800">
-        <button onclick="switchTab('meals')" id="tab-meals"
-          class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-spice text-white shadow">
-          <span>🍽️</span><span>Meals</span>
-        </button>
-        <button onclick="switchTab('shop')" id="tab-shop"
-          class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-slate-300 hover:bg-slate-800">
-          <span>🛒</span><span>Lidl Shop</span>
-        </button>
-        <button onclick="switchTab('spices')" id="tab-spices"
-          class="py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-slate-300 hover:bg-slate-800">
-          <span>🫙</span><span>Spice Jars</span>
-        </button>
-      </nav>
+    <!-- MAIN TABS -->
+    <div class="max-w-4xl mx-auto px-4 pb-2.5 flex gap-2">
+      <button onclick="switchTab('meals')" id="tab-meals" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-1.5">
+        🍽️ <span>Meals</span>
+      </button>
+      <button onclick="switchTab('shop')" id="tab-shop" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-1.5">
+        🛒 <span>Lidl Shop</span>
+      </button>
+      <button onclick="switchTab('spices')" id="tab-spices" class="flex-1 py-2.5 px-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-1.5">
+        🌶️ <span>Spice Jars</span>
+      </button>
     </div>
   </header>
 
-  <!-- ==================== MAIN CONTENT ==================== -->
-  <main class="max-w-5xl mx-auto px-4 py-5 pb-24">
+  <!-- MAIN CONTENT -->
+  <main class="max-w-4xl mx-auto px-4 pt-4">
 
-    <!-- ==================== 1. MEALS TAB ==================== -->
-    <section id="view-meals" class="space-y-4">
-      <!-- Week Selector Pills -->
-      <div class="flex gap-2 overflow-x-auto no-scrollbar py-0.5" id="meals-week-pills"></div>
-
-      <!-- Search Bar & Quick Tag Filters -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
-        <div class="relative">
-          <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400">🔍</span>
-          <input id="meal-search-input" type="text" oninput="onMealSearch(this.value)"
-            placeholder="Search meals, ingredients, or spice blends..."
-            class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-cream dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-spice/50" />
-          <button id="clear-search-btn" onclick="clearMealSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-sm font-bold">✕</button>
-        </div>
-        <div class="flex items-center gap-2 overflow-x-auto no-scrollbar" id="quick-filter-pills"></div>
-      </div>
-
-      <!-- Meal Cards Grid -->
-      <div id="meals-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <!-- MEALS VIEW -->
+    <section id="view-meals">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-2" id="mealWeekPills"></div>
+      <div id="mealsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
     </section>
 
-    <!-- ==================== 2. LIDL SHOP TAB ==================== -->
-    <section id="view-shop" class="hidden space-y-4">
-      <!-- Week Pills & Printable PDF Button -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="flex gap-2 overflow-x-auto no-scrollbar py-0.5" id="shop-week-pills"></div>
-        <a id="shop-pdf-btn" href="pdfs/w1-shop.pdf" target="_blank" rel="noopener"
-          class="px-4 py-2.5 rounded-xl bg-spice hover:bg-spice-dark active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap">
-          <span>📄</span><span>Printable Lidl List (PDF)</span>
-        </a>
-      </div>
-
-      <!-- Weekly Menu Summary -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-forest dark:text-emerald-400 mb-2">This Week's Menu</div>
-        <div id="shop-menu-summary" class="flex flex-wrap gap-1.5"></div>
-      </div>
-
-      <!-- Progress Bar + Copy/Clear Actions -->
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-800 space-y-3">
-        <div class="flex items-center justify-between text-sm font-extrabold">
-          <span id="shop-progress-label" class="text-slate-800 dark:text-slate-100">Week 1 Lidl Checklist</span>
-          <span id="shop-progress-count" class="text-spice">0 / 0</span>
-        </div>
-        <div class="w-full h-3 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
-          <div id="shop-progress-bar" class="h-full bg-gradient-to-r from-forest to-spice rounded-full transition-all duration-300" style="width: 0%"></div>
-        </div>
-        <div class="flex items-center gap-2 pt-1">
-          <button onclick="copyUncheckedShopList()"
-            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-forest hover:bg-forest-light text-white text-xs sm:text-sm font-bold active:scale-95 transition flex items-center justify-center gap-1.5">
-            <span>📋</span><span>Copy Unchecked List</span>
-          </button>
-          <button onclick="clearShopChecked()"
-            class="flex-1 sm:flex-none px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs sm:text-sm font-bold hover:bg-slate-300 dark:hover:bg-slate-700 active:scale-95 transition flex items-center justify-center gap-1.5">
-            <span>↺</span><span>Clear Checked</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Aisle-by-Aisle Checklists -->
-      <div id="shop-aisles" class="space-y-4"></div>
+    <!-- SHOPPING LIST VIEW -->
+    <section id="view-shop" class="hidden">
+      <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-2" id="shopWeekPills"></div>
+      <div id="shopContainer"></div>
     </section>
 
-    <!-- ==================== 3. SPICE JARS TAB ==================== -->
-    <section id="view-spices" class="hidden space-y-5">
-      <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col gap-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-lg sm:text-xl font-black text-forest dark:text-emerald-400">6 Master Spice Blends</h2>
-            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">Salt-Free + MSG • Peaks 3–6 Months • Magimix or Pestle &amp; Mortar</p>
+    <!-- SPICE JARS VIEW -->
+    <section id="view-spices" class="hidden">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 mb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-lg font-extrabold">6 Master Spice Blends</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Salt-free regional bases + MSG • Peaks 3–6 months • Scoop & cook!</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex bg-slate-100 dark:bg-slate-800 p-1 rounded-xl" id="spiceScaleBtns">
+            <button onclick="setSpiceScale(0.5)" data-scale="0.5" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">0.5×</button>
+            <button onclick="setSpiceScale(1)" data-scale="1" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">1× (500ml)</button>
+            <button onclick="setSpiceScale(2)" data-scale="2" class="px-3 py-1.5 rounded-lg text-xs font-bold transition">2×</button>
           </div>
-          <a href="pdfs/spice-overview.pdf" target="_blank" rel="noopener"
-            class="px-4 py-2.5 rounded-xl bg-spice hover:bg-spice-dark active:scale-95 text-white text-xs sm:text-sm font-extrabold shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap">
-            <span>📄</span><span>Printable 6-Blend Overview (PDF)</span>
+          <a href="pdfs/spice-overview.pdf" target="_blank" rel="noopener" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+            📄 Overview PDF
           </a>
         </div>
-
-        <!-- Jar Size Scaler -->
-        <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100 dark:border-slate-800">
-          <span class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mr-1">Jar Size:</span>
-          <button onclick="setSpiceScale(0.5)" id="spice-scale-0.5" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">0.5× (250ml)</button>
-          <button onclick="setSpiceScale(1)" id="spice-scale-1" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition bg-forest text-white shadow-sm">1× (500ml Jar)</button>
-          <button onclick="setSpiceScale(2)" id="spice-scale-2" class="px-3.5 py-2 rounded-xl text-xs font-extrabold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">2× (1L Jar)</button>
-        </div>
       </div>
-
-      <div id="spices-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="spicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
     </section>
+
   </main>
 
-  <!-- ==================== RECIPE DETAIL MODAL ==================== -->
-  <div id="recipe-modal" class="fixed inset-0 z-40 hidden bg-slate-950/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-cream dark:bg-slate-900 w-full max-w-3xl max-h-[94vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden border border-slate-200 dark:border-slate-800">
-
-      <!-- Modal Scrollable Content -->
-      <div class="overflow-y-auto flex-1">
-        <!-- Full-Width Hero Banner -->
-        <div class="relative w-full h-56 sm:h-64 max-h-72 bg-slate-800 overflow-hidden">
-          <img id="modal-hero-img" src="" alt="" class="w-full h-full object-cover scale-[1.04]"
-            onerror="this.classList.add('hidden'); document.getElementById('modal-hero-fallback').classList.remove('hidden');" />
-          <div id="modal-hero-fallback" class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-forest via-slate-800 to-spice/80 text-white p-6 text-center">
-            <span id="modal-hero-emoji" class="text-5xl mb-2">🍽️</span>
-            <span class="text-xs font-bold uppercase tracking-widest opacity-80">Moo-eal Prep Recipe</span>
-          </div>
-          <!-- Gradient Overlay -->
-          <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/30 to-transparent"></div>
-
-          <!-- Close Button -->
-          <button onclick="closeRecipeModal()" aria-label="Close Recipe"
-            class="absolute top-3.5 right-3.5 w-10 h-10 rounded-full bg-slate-950/60 hover:bg-slate-950/85 text-white font-black text-lg flex items-center justify-center backdrop-blur transition active:scale-95">
-            ✕
-          </button>
-
-          <!-- Title & Meta Overlay -->
-          <div class="absolute bottom-0 inset-x-0 p-4 sm:p-6 text-white">
-            <div id="modal-meal-meta" class="text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-1"></div>
-            <h2 id="modal-meal-title" class="text-2xl sm:text-3xl font-black leading-tight drop-shadow"></h2>
-            <div id="modal-meal-tags" class="flex flex-wrap gap-1.5 mt-2"></div>
-          </div>
-        </div>
-
-        <!-- Action Buttons Row -->
-        <div class="p-4 sm:px-6 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 flex flex-wrap gap-2.5">
-          <button onclick="openCookingMode()"
-            class="flex-1 min-w-[200px] py-3.5 px-5 rounded-2xl bg-spice hover:bg-spice-dark active:scale-[0.99] text-white font-extrabold text-sm sm:text-base shadow-lg shadow-spice/25 transition flex items-center justify-center gap-2">
-            <span>👨‍🍳</span><span>Start Cooking Mode</span>
-          </button>
-          <a id="modal-pdf-btn" href="#" target="_blank" rel="noopener"
-            class="flex-1 sm:flex-none py-3.5 px-5 rounded-2xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white font-extrabold text-sm sm:text-base border border-slate-700 transition flex items-center justify-center gap-2">
-            <span>📄</span><span>Printable Card (PDF)</span>
-          </a>
-        </div>
-
-        <!-- Recipe Body -->
-        <div class="p-4 sm:p-6 space-y-6">
-          <!-- Live Serving Scaler -->
-          <div class="bg-white dark:bg-slate-800/70 rounded-2xl p-4 border border-slate-200/80 dark:border-slate-700 shadow-sm">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <div>
-                <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Servings</div>
-                <div class="text-xs sm:text-sm font-medium text-slate-600 dark:text-slate-300">Scales all ingredients live</div>
-              </div>
-              <div class="flex items-center gap-2">
-                <button onclick="changeServings(-1)" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 font-black text-xl flex items-center justify-center active:scale-95 transition">−</button>
-                <span id="modal-servings-count" class="w-10 text-center text-2xl font-black text-forest dark:text-emerald-400">4</span>
-                <button onclick="changeServings(1)" class="w-11 h-11 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 font-black text-xl flex items-center justify-center active:scale-95 transition">+</button>
-              </div>
-            </div>
-            <div class="flex items-center gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-700">
-              <span class="text-xs font-bold text-slate-400">Quick Presets:</span>
-              <button onclick="setServings(2)" class="serving-preset px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition" data-val="2">2</button>
-              <button onclick="setServings(4)" class="serving-preset px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition" data-val="4">4</button>
-              <button onclick="setServings(6)" class="serving-preset px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition" data-val="6">6</button>
-              <button onclick="setServings(8)" class="serving-preset px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition" data-val="8">8</button>
-            </div>
-          </div>
-
-          <!-- Highlighted Tip Box -->
-          <div class="bg-amber-50 dark:bg-amber-950/40 border-l-4 border-spice rounded-r-2xl p-4 shadow-sm">
-            <div class="text-xs font-extrabold uppercase tracking-wider text-spice mb-1 flex items-center gap-1.5">
-              <span>💡</span><span>Night-Before / Workday / Food-Safe Tip</span>
-            </div>
-            <p id="modal-meal-tip" class="text-sm text-slate-700 dark:text-slate-200 font-medium leading-relaxed"></p>
-          </div>
-
-          <!-- Interactive Ingredient Checklist -->
-          <div>
-            <div class="flex items-center justify-between mb-2.5">
-              <h3 class="text-base font-black text-forest dark:text-emerald-400">Ingredients</h3>
-              <span class="text-xs font-semibold text-slate-400">Tap to check off</span>
-            </div>
-            <ul id="modal-ingredients-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></ul>
-          </div>
-
-          <!-- 4-Step Method Cards with Step Photos & One-Tap Timers -->
-          <div>
-            <h3 class="text-base font-black text-forest dark:text-emerald-400 mb-3">4-Step Method</h3>
-            <div id="modal-steps-list" class="space-y-4"></div>
-          </div>
-        </div>
-      </div>
+  <!-- RECIPE DETAIL MODAL -->
+  <div id="recipeModal" class="fixed inset-0 z-40 hidden bg-slate-950/80 backdrop-blur-sm overflow-y-auto">
+    <div class="min-h-screen px-2 sm:px-4 py-4 sm:py-8 flex items-start justify-center">
+      <div id="recipeModalCard" class="w-full max-w-2xl bg-white dark:bg-slate-900 rounded-3xl overflow-hidden shadow-2xl border border-slate-200 dark:border-slate-800"></div>
     </div>
   </div>
 
-  <!-- ==================== FULL-SCREEN COOKING MODE ==================== -->
-  <div id="cooking-mode" class="fixed inset-0 z-50 hidden bg-cream dark:bg-slate-950 flex flex-col overflow-hidden">
+  <!-- FULL-SCREEN COOKING MODE -->
+  <div id="cookingModal" class="fixed inset-0 z-50 hidden bg-slate-50 dark:bg-slate-950 flex flex-col overflow-hidden">
     <!-- Top Bar -->
-    <div class="bg-slate-900 text-white px-4 py-3 shadow-md border-b border-slate-800 shrink-0">
-      <div class="max-w-4xl mx-auto flex items-center justify-between gap-2">
-        <div class="min-w-0">
-          <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400">Cooking Mode</div>
-          <h2 id="cook-title" class="text-base sm:text-lg font-black truncate"></h2>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button onclick="toggleCookIngredientsDrawer()"
-            class="px-3 py-2 rounded-xl bg-forest hover:bg-forest-light text-xs font-extrabold flex items-center gap-1.5 transition">
-            <span>🥕</span><span class="hidden sm:inline">Ingredients</span>
-          </button>
-          <button onclick="toggleDarkMode()" aria-label="Toggle Theme"
-            class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm">🌓</button>
-          <button onclick="closeCookingMode()"
-            class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs sm:text-sm font-extrabold border border-slate-700">Exit ✕</button>
-        </div>
-      </div>
-
-      <!-- Controls Strip -->
-      <div class="max-w-4xl mx-auto mt-2.5 flex flex-wrap items-center gap-2">
-        <button id="wake-lock-btn" onclick="toggleWakeLock()"
-          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
-          <span id="wake-lock-dot" class="w-2.5 h-2.5 rounded-full bg-slate-500"></span>
-          <span id="wake-lock-text">Keep Screen Awake: Off</span>
-        </button>
-
-        <button onclick="toggleVibration()"
-          class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
-          <span>📳</span><span id="vibrate-text">Vibrate: On</span>
-        </button>
-
-        <button onclick="playKitchenChime(true)"
-          class="px-3 py-1.5 rounded-xl bg-spice hover:bg-spice-light text-white text-xs font-extrabold flex items-center gap-1.5 transition">
-          <span>🔔</span><span>Test Chime</span>
-        </button>
-
-        <button id="cook-view-toggle" onclick="toggleCookAllSteps()"
-          class="ml-auto px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold transition">
-          All Steps
-        </button>
-      </div>
-    </div>
-
-    <!-- Sticky Multi-Timer Bar -->
-    <div id="active-timers-bar" class="hidden bg-slate-950 text-white px-4 py-2.5 border-b border-slate-800 shrink-0">
-      <div class="max-w-4xl mx-auto flex flex-wrap items-center gap-2" id="active-timers-list"></div>
-    </div>
-
-    <!-- Quick Ingredients Drawer (Collapsible inside Cooking Mode) -->
-    <div id="cook-ingredients-drawer" class="hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-3.5 max-h-60 overflow-y-auto shrink-0 shadow-inner">
+    <div class="bg-slate-900 text-white px-4 py-3 border-b border-slate-800 shrink-0">
       <div class="max-w-4xl mx-auto">
-        <div class="flex items-center justify-between mb-2">
-          <span id="cook-drawer-title" class="text-xs font-extrabold uppercase tracking-wider text-forest dark:text-emerald-400">Scaled Ingredients</span>
-          <button onclick="toggleCookIngredientsDrawer()" class="text-xs font-bold text-slate-400 hover:text-slate-600">Hide ✕</button>
-        </div>
-        <ul id="cook-drawer-list" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-sm"></ul>
-      </div>
-    </div>
-
-    <!-- Main Step Area -->
-    <div class="flex-1 overflow-y-auto px-4 py-5">
-      <div class="max-w-3xl mx-auto space-y-5">
-        <!-- Single Step View -->
-        <div id="cook-single-view" class="space-y-4">
-          <div class="flex items-center justify-between">
-            <span id="cook-step-badge" class="px-3.5 py-1.5 rounded-full bg-forest/15 dark:bg-emerald-900/50 text-forest dark:text-emerald-300 text-sm font-black"></span>
-            <span id="cook-servings-badge" class="text-xs font-bold text-slate-500 dark:text-slate-400"></span>
+        <div class="flex items-center justify-between gap-2 mb-2.5">
+          <div class="min-w-0">
+            <p class="text-[10px] font-bold uppercase tracking-widest text-orange-400">Cooking Mode</p>
+            <h2 id="cookTitle" class="text-base sm:text-lg font-extrabold truncate"></h2>
           </div>
-
-          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-7 shadow-md border border-slate-200 dark:border-slate-800 flex flex-col md:flex-row items-center md:items-start gap-6">
-            <!-- Compact Framed Step Photo (never stretched past native resolution) -->
-            <div id="cook-step-img-wrap" class="w-56 h-56 sm:w-64 sm:h-64 shrink-0 rounded-2xl overflow-hidden shadow-md bg-slate-100 dark:bg-slate-800">
-              <img id="cook-step-img" src="" alt="" class="w-full h-full object-cover scale-[1.08]"
-                onerror="document.getElementById('cook-step-img-wrap').classList.add('hidden');" />
-            </div>
-            <div class="flex-1 w-full text-left">
-              <h3 id="cook-step-heading" class="text-2xl sm:text-3xl font-black text-forest dark:text-emerald-400 mb-3"></h3>
-              <p id="cook-step-body" class="text-lg sm:text-2xl leading-relaxed font-medium text-slate-800 dark:text-slate-100"></p>
-              <div id="cook-step-timers" class="mt-6 flex flex-wrap gap-2.5"></div>
-            </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button onclick="toggleCookIngredients()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold flex items-center gap-1 transition">
+              🥕 <span class="hidden sm:inline">Ingredients</span>
+            </button>
+            <button onclick="toggleTheme()" class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-sm transition" title="Toggle Theme">🌓</button>
+            <button onclick="closeCookingMode()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-red-600 text-xs font-bold transition">Exit ✕</button>
           </div>
         </div>
-
-        <!-- All Steps Overview -->
-        <div id="cook-all-view" class="hidden space-y-4"></div>
-
-        <!-- Custom Timer Adder -->
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
-            <span class="text-lg">⏱️</span>
-            <span class="text-sm font-extrabold">Add Custom Timer:</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <input id="custom-timer-mins" type="number" min="1" max="300" value="5"
-              class="w-20 px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-cream dark:bg-slate-800 text-center font-extrabold text-sm" />
-            <span class="text-xs font-bold text-slate-500">min</span>
-            <button onclick="addCustomTimer()"
-              class="px-4 py-2 rounded-xl bg-forest hover:bg-forest-light text-white text-xs sm:text-sm font-extrabold active:scale-95 transition">
-              + Custom Timer
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="wakeLockBtn" onclick="toggleWakeLock()" class="px-2.5 py-1 rounded-full bg-slate-800 text-[11px] font-bold flex items-center gap-1.5 transition">
+              <span id="wakeDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+              <span id="wakeLabel">Keep Screen Awake: Off</span>
+            </button>
+            <button id="vibrateBtn" onclick="toggleVibrate()" class="px-2.5 py-1 rounded-full bg-slate-800 text-[11px] font-bold transition">
+              📳 Vibrate: On
+            </button>
+            <button onclick="playChime(true)" class="px-2.5 py-1 rounded-full bg-orange-600 hover:bg-orange-500 text-[11px] font-bold transition">
+              🔔 Test Chime
             </button>
           </div>
+          <button id="allStepsBtn" onclick="toggleAllSteps()" class="px-3 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-[11px] font-bold transition">
+            All Steps
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- Bottom Prev / Next Bar -->
-    <div id="cook-nav-footer" class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 p-4 shrink-0">
-      <div class="max-w-3xl mx-auto grid grid-cols-2 gap-3">
-        <button id="cook-prev-btn" onclick="changeCookStep(-1)"
-          class="py-4 rounded-2xl bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-100 font-black text-base active:scale-95 transition disabled:opacity-40">
+    <!-- Active Timers Bar -->
+    <div id="activeTimersBar" class="hidden bg-orange-50 dark:bg-slate-900/95 border-b border-orange-200 dark:border-slate-800 px-4 py-2 shrink-0">
+      <div id="activeTimersList" class="max-w-4xl mx-auto flex flex-wrap gap-2"></div>
+    </div>
+
+    <!-- Cooking Body -->
+    <div id="cookBody" class="flex-1 overflow-y-auto px-4 py-5">
+      <div id="cookContent" class="max-w-3xl mx-auto"></div>
+    </div>
+
+    <!-- Bottom Nav -->
+    <div id="cookFooter" class="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-4 py-3 shrink-0">
+      <div class="max-w-3xl mx-auto flex items-center gap-3">
+        <button id="prevStepBtn" onclick="changeCookStep(-1)" class="flex-1 py-3.5 rounded-2xl bg-slate-200 dark:bg-slate-800 font-bold text-sm transition disabled:opacity-40">
           ← Previous
         </button>
-        <button id="cook-next-btn" onclick="changeCookStep(1)"
-          class="py-4 rounded-2xl bg-forest hover:bg-forest-light text-white font-black text-base active:scale-95 transition">
+        <button id="nextStepBtn" onclick="changeCookStep(1)" class="flex-1 py-3.5 rounded-2xl bg-emerald-800 hover:bg-emerald-700 text-white font-bold text-sm transition">
           Next Step →
         </button>
       </div>
     </div>
+
+    <!-- Ingredients Drawer inside Cooking Mode -->
+    <div id="cookIngredientsDrawer" class="hidden fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-sm flex justify-end">
+      <div class="w-full max-w-sm bg-white dark:bg-slate-900 h-full overflow-y-auto p-5 shadow-2xl border-l border-slate-200 dark:border-slate-800 flex flex-col">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h3 class="text-lg font-extrabold">Ingredients</h3>
+            <p id="drawerServingsLabel" class="text-xs text-emerald-500 font-bold"></p>
+          </div>
+          <button onclick="toggleCookIngredients()" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">✕</button>
+        </div>
+        <div id="drawerIngredientsList" class="space-y-2 flex-1"></div>
+      </div>
+    </div>
   </div>
 
-  <script>
-    // =========================================================================
-    // 1. COMPLETE DATA: 20 MEALS, 4 LIDL SHOPPING LISTS, 6 MASTER SPICE BLENDS
-    // =========================================================================
-    const MEALS = [
-      // ---------------- WEEK 1 ----------------
-      {
-        id: 'w1-mon', week: 1, day: 'Mon', time: '25 mins', emoji: '🌮',
-        title: 'Mexican Chilli Beef & Lime Rice',
-        tags: ['Rice Cooker', 'Mexican Blend'],
-        ingredients: [
-          { qty: 500, unit: 'g', item: 'Lean Beef Mince' },
-          { qty: 300, unit: 'g', item: 'Long Grain Rice' },
-          { qty: 1, unit: 'tin', item: 'Black Beans (drained)' },
-          { qty: 1, unit: 'tin', item: 'Sweetcorn (drained)' },
-          { qty: 400, unit: 'g', item: 'Chopped Tomatoes' },
-          { qty: 2, unit: 'tbsp', item: 'Mexican Blend' },
-          { qty: 2, unit: '', item: 'Limes' },
-          { qty: 1, unit: '', item: 'Avocado' },
-          { qty: 1, unit: '', item: 'Brown Onion (diced)' },
-          { qty: null, unit: '', item: 'Fresh Coriander' }
-        ],
-        steps: [
-          { title: 'Cook Lime Rice', text: 'Rinse 300g rice until clear. Add to Rice Cooker with 450ml water and a pinch of salt. Once cooked, stir in zest & juice of 1 lime.', timers: [] },
-          { title: 'Brown Beef', text: 'Heat 1 tbsp oil in a large pan on medium-high. Fry 500g beef mince with 1 diced onion for 6 mins until browned.', timers: [{ label: 'Brown Beef', mins: 6 }] },
-          { title: 'Simmer Chilli', text: 'Stir in 2 tbsp Mexican Blend, 400g chopped tomatoes, 100ml water, drained black beans & sweetcorn. Simmer 12 mins until thick.', timers: [{ label: 'Simmer Chilli', mins: 12 }] },
-          { title: 'Build Bowls', text: 'Divide lime rice into 4 bowls. Top with chilli beef, sliced avocado, coriander & lime wedges.', timers: [] }
-        ],
-        tip: 'Set the Rice Cooker delay timer to finish 30 mins before you get home, and dice the onion the night before!'
-      },
-      {
-        id: 'w1-tue', week: 1, day: 'Tue', time: '20 mins', emoji: '🍛',
-        title: 'Thai Red Chicken Curry & Rice',
-        tags: ['Rice Cooker', '15-Min Dinner'],
-        ingredients: [
-          { qty: 600, unit: 'g', item: 'Chicken Breasts (cubed)' },
-          { qty: 300, unit: 'g', item: 'Jasmine Rice' },
-          { qty: 400, unit: 'ml', item: 'Coconut Milk' },
-          { qty: 2, unit: 'tbsp', item: 'Thai Red Curry Paste' },
-          { qty: 2, unit: '', item: 'Red Peppers (sliced)' },
-          { qty: 150, unit: 'g', item: 'Sugar Snap Peas' },
-          { qty: 1, unit: '', item: 'Lime' },
-          { qty: null, unit: '', item: 'Fresh Coriander' }
-        ],
-        steps: [
-          { title: 'Jasmine Rice', text: 'Rinse 300g jasmine rice. Add to Rice Cooker with 420ml water and a pinch of salt. Cook until fluffy.', timers: [] },
-          { title: 'Fry Paste', text: 'Heat 1 tbsp oil in a large pan. Fry 2 tbsp red curry paste & 2 sliced red peppers for 2 mins until fragrant.', timers: [{ label: 'Fry Paste', mins: 2 }] },
-          { title: 'Simmer Curry', text: 'Pour in 400ml coconut milk & 50ml water, add 600g chicken, and simmer 12 mins. Stir in 150g snap peas for the final 3 mins.', timers: [{ label: 'Simmer Curry', mins: 12 }, { label: 'Snap Peas', mins: 3 }] },
-          { title: 'Serve & Box', text: 'Spoon curry over jasmine rice, finish with juice of 1 lime & fresh coriander.', timers: [] }
-        ],
-        tip: 'Cube the 600g chicken breast and slice the 2 red peppers into a lidded tub the night before for a 15-min dinner!'
-      },
-      {
-        id: 'w1-wed', week: 1, day: 'Wed', time: '60 mins', emoji: '🥔',
-        title: 'Jacket Potatoes with Beans & Cheese',
-        tags: ['Cozy Classic'],
-        ingredients: [
-          { qty: 4, unit: '', item: 'Large Baking Potatoes' },
-          { qty: 2, unit: 'tins', item: 'Baked Beans' },
-          { qty: 160, unit: 'g', item: 'Cheddar Cheese (grated)' },
-          { qty: 40, unit: 'g', item: 'Butter' },
-          { qty: 1, unit: 'tbsp', item: 'Olive Oil' },
-          { qty: null, unit: '', item: 'Fresh Chives & Side Salad' }
-        ],
-        steps: [
-          { title: 'Prep Potatoes', text: 'Preheat oven to 200°C. Prick 4 potatoes all over with a fork, rub with 1 tbsp olive oil & sea salt.', timers: [] },
-          { title: 'Crisp & Bake', text: 'Bake directly on the oven rack for 55–60 mins until crisp outside and fluffy inside.', timers: [{ label: 'Bake Potatoes', mins: 60 }, { label: 'Microwave Quick', mins: 10 }, { label: 'Oven Crisp', mins: 15 }] },
-          { title: 'Warm Beans', text: 'Heat 2 tins baked beans in a saucepan with black pepper for 5 mins until piping hot.', timers: [{ label: 'Warm Beans', mins: 5 }] },
-          { title: 'Load & Serve', text: 'Slice a deep cross, fluff with butter, pile on hot beans, 40g cheddar per potato & chives.', timers: [] }
-        ],
-        tip: 'Microwave pricked potatoes for 8–10 mins first, then crisp in the 200°C oven for 15 mins to cut cook time in half!'
-      },
-      {
-        id: 'w1-thu', week: 1, day: 'Thu', time: '35 mins', emoji: '🍗',
-        title: 'Braai-Spiced Chicken Traybake',
-        tags: ['Hero Cook', 'SA Braai Blend'],
-        ingredients: [
-          { qty: 800, unit: 'g', item: 'Chicken Breasts (cubed)' },
-          { qty: 2, unit: '', item: 'Bell Peppers (wedges)' },
-          { qty: 2, unit: '', item: 'Red Onions (wedges)' },
-          { qty: 250, unit: 'g', item: 'Cherry Tomatoes' },
-          { qty: 600, unit: 'g', item: 'Baby Potatoes (halved)' },
-          { qty: 2, unit: 'tbsp', item: 'SA Braai Blend' },
-          { qty: 1, unit: '', item: 'Lemon' },
-          { qty: null, unit: '', item: 'Fresh Coriander' }
-        ],
-        steps: [
-          { title: 'Prep & Chop', text: 'Chunk 800g chicken, halve 600g baby potatoes, and wedge 2 peppers & 2 red onions.', timers: [] },
-          { title: 'Coat in Braai Rub', text: 'Toss everything with 2 tbsp olive oil, 2 tbsp SA Braai Blend, salt & pepper.', timers: [] },
-          { title: 'Roast Tray', text: 'Roast at 200°C for 25–30 mins, adding 250g cherry tomatoes for the last 10 mins.', timers: [{ label: 'Initial Roast', mins: 20 }, { label: 'Tomatoes Roast', mins: 10 }] },
-          { title: 'Squeeze & Box', text: 'Squeeze 1 lemon, scatter coriander; set aside 200g cooked chicken in the fridge for Friday Wraps!', timers: [] }
-        ],
-        tip: 'Toss cubed chicken, peppers & onions with oil and 2 tbsp SA Braai Blend in a covered tray overnight (add potatoes & salt right before roasting)!'
-      },
-      {
-        id: 'w1-fri', week: 1, day: 'Fri', time: '10 mins', emoji: '🌯',
-        title: 'Quick Braai Chicken Wraps',
-        tags: ['Leftover Rescue', 'SA Braai Blend'],
-        ingredients: [
-          { qty: 200, unit: 'g', item: 'Leftover Braai Chicken (from Thu)' },
-          { qty: 8, unit: '', item: 'Flour Tortillas' },
-          { qty: 0.5, unit: '', item: 'Cabbage (shredded)' },
-          { qty: 2, unit: '', item: 'Carrots (grated)' },
-          { qty: 1, unit: '', item: 'Cucumber (sliced)' },
-          { qty: 3, unit: 'tbsp', item: 'Mayo or Yogurt' },
-          { qty: 0.5, unit: 'tsp', item: 'SA Braai Blend' }
-        ],
-        steps: [
-          { title: 'Shred Chicken', text: 'Shred 200g Thursday chicken and warm in a pan with 2 tbsp water for 2 mins.', timers: [{ label: 'Warm Chicken', mins: 2 }] },
-          { title: 'Toss Crisp Slaw', text: 'Mix shredded cabbage, grated carrots, 3 tbsp mayo/yogurt, 0.5 tsp SA Braai Blend & pepper.', timers: [] },
-          { title: 'Warm Wraps', text: 'Warm 8 tortillas in a dry pan for 15–20 secs per side so they fold easily.', timers: [] },
-          { title: 'Roll & Toast', text: 'Layer chicken, slaw & cucumber, roll tightly, and toast seam-side down for 1 min.', timers: [{ label: 'Toast Wraps', mins: 1 }] }
-        ],
-        tip: 'Food-Safe & Fast: Uses Thursday chicken within 24 hours — zero waste and dinner on the table in 10 mins!'
-      },
+  <!-- TOAST -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-bold shadow-xl"></div>
 
-      // ---------------- WEEK 2 ----------------
-      {
-        id: 'w2-mon', week: 2, day: 'Mon', time: '25 mins', emoji: '🍛',
-        title: 'Creamy Butter Chicken & Basmati',
-        tags: ['Rice Cooker', 'Indian Blend'],
-        ingredients: [
-          { qty: 600, unit: 'g', item: 'Chicken Breasts (cubed)' },
-          { qty: 300, unit: 'g', item: 'Basmati Rice' },
-          { qty: 400, unit: 'g', item: 'Tomato Passata' },
-          { qty: 120, unit: 'ml', item: 'Double Cream' },
-          { qty: 40, unit: 'g', item: 'Butter' },
-          { qty: 1, unit: '', item: 'Brown Onion (diced)' },
-          { qty: 2, unit: 'tbsp', item: 'Garlic & Ginger Paste' },
-          { qty: 2, unit: 'tbsp', item: 'Indian Blend' },
-          { qty: null, unit: '', item: 'Fresh Coriander' }
-        ],
-        steps: [
-          { title: 'Cook Rice', text: 'Rinse 300g basmati rice. Add to Rice Cooker with 450ml water and a pinch of salt.', timers: [] },
-          { title: 'Brown Chicken', text: 'Melt 40g butter, fry diced onion 4 mins, then brown 600g chicken for 5 mins.', timers: [{ label: 'Fry Onion', mins: 4 }, { label: 'Brown Chicken', mins: 5 }] },
-          { title: 'Simmer Sauce', text: 'Stir in 2 tbsp garlic & ginger paste & 2 tbsp Indian Blend for 1 min; add 400g passata & 100ml water, simmer 10 mins.', timers: [{ label: 'Simmer Sauce', mins: 10 }] },
-          { title: 'Swirl & Serve', text: 'Stir in 120ml double cream, warm 2 mins, and serve over rice with coriander.', timers: [{ label: 'Warm Cream', mins: 2 }] }
-        ],
-        tip: 'Set the Rice Cooker delay timer to finish 30 mins before you get home, and cube the 600g chicken breast the night before!'
-      },
-      {
-        id: 'w2-tue', week: 2, day: 'Tue', time: '20 mins', emoji: '🐟',
-        title: 'Teriyaki Salmon & Sticky Rice',
-        tags: ['Rice Cooker', 'East Asian Blend'],
-        ingredients: [
-          { qty: 4, unit: '', item: 'Salmon Fillets' },
-          { qty: 300, unit: 'g', item: 'Short Grain Rice' },
-          { qty: 1, unit: 'head', item: 'Broccoli (florets)' },
-          { qty: 4, unit: 'tbsp', item: 'Soy Sauce' },
-          { qty: 2, unit: 'tbsp', item: 'Honey' },
-          { qty: 1, unit: 'tbsp', item: 'Garlic & Ginger Paste' },
-          { qty: 1, unit: 'tbsp', item: 'East Asian Blend' },
-          { qty: 1, unit: 'tbsp', item: 'Sesame Seeds' },
-          { qty: 4, unit: '', item: 'Spring Onions' }
-        ],
-        steps: [
-          { title: 'Sticky Rice', text: 'Rinse 300g short grain rice. Add to Rice Cooker with 420ml water and a pinch of salt.', timers: [] },
-          { title: 'Glaze & Steam Veg', text: 'Whisk 4 tbsp soy, 2 tbsp honey, 1 tbsp garlic-ginger paste, 1 tbsp East Asian Blend & 2 tbsp water. Steam broccoli 4–5 mins.', timers: [{ label: 'Steam Broccoli', mins: 5 }] },
-          { title: 'Sear Salmon', text: 'Heat 1 tbsp oil, pan-fry 4 salmon fillets skin-side down 4 mins, then flip for 2 mins.', timers: [{ label: 'Skin-Side Down', mins: 4 }, { label: 'Flip Salmon', mins: 2 }] },
-          { title: 'Glaze & Serve', text: 'Pour glaze over salmon, bubble 2 mins, and serve over sticky rice with broccoli, sesame seeds & spring onions.', timers: [{ label: 'Bubble Glaze', mins: 2 }] }
-        ],
-        tip: 'Whisk the teriyaki glaze in a jar and cut broccoli florets into a tub the night before for a 15-min dinner!'
-      },
-      {
-        id: 'w2-wed', week: 2, day: 'Wed', time: '35 mins', emoji: '🥦',
-        title: 'Spiced Cauliflower & Chickpea Bake',
-        tags: ['Veggie Traybake', 'Middle Eastern Blend'],
-        ingredients: [
-          { qty: 1, unit: 'large', item: 'Cauliflower (florets)' },
-          { qty: 2, unit: 'tins', item: 'Chickpeas (drained)' },
-          { qty: 2, unit: '', item: 'Bell Peppers (chunked)' },
-          { qty: 1, unit: '', item: 'Red Onion (wedges)' },
-          { qty: 2, unit: 'tbsp', item: 'Middle Eastern Blend' },
-          { qty: 100, unit: 'g', item: 'Feta Cheese' },
-          { qty: 1, unit: '', item: 'Lemon' },
-          { qty: null, unit: '', item: 'Fresh Parsley' }
-        ],
-        steps: [
-          { title: 'Prep & Toss', text: 'Preheat oven to 200°C. Toss cauliflower, 2 peppers & 1 red onion with 2 tbsp olive oil, 1.5 tbsp Middle Eastern Blend, salt & pepper.', timers: [] },
-          { title: 'Roast Veg', text: 'Roast for 15 mins until starting to char at the edges.', timers: [{ label: 'Roast Veg', mins: 15 }] },
-          { title: 'Crisp Chickpeas', text: 'Toss 2 tins patted-dry chickpeas with 1 tbsp oil & 0.5 tbsp Middle Eastern Blend, add to tray & roast 15 mins more.', timers: [{ label: 'Crisp Chickpeas', mins: 15 }] },
-          { title: 'Crumble & Serve', text: 'Squeeze 1 lemon over the tray, crumble 100g feta & scatter fresh parsley.', timers: [] }
-        ],
-        tip: 'Chop cauliflower, peppers & onion and toss with oil & spice in a covered tray overnight (keep chickpeas separate so they roast crunchy)!'
-      },
-      {
-        id: 'w2-thu', week: 2, day: 'Thu', time: 'Slow Cooker', emoji: '🥩',
-        title: 'Slow-Cooked Beef Chuck Wraps',
-        tags: ['Hero Cook', 'Mexican Blend'],
-        ingredients: [
-          { qty: 900, unit: 'g', item: 'Beef Chuck Steak (chunked)' },
-          { qty: 2, unit: 'tbsp', item: 'Mexican Blend' },
-          { qty: 400, unit: 'g', item: 'Chopped Tomatoes' },
-          { qty: 250, unit: 'ml', item: 'Beef Stock' },
-          { qty: 1, unit: '', item: 'Red Onion (sliced)' },
-          { qty: 2, unit: 'cloves', item: 'Garlic' },
-          { qty: 8, unit: '', item: 'Flour Tortillas' },
-          { qty: 100, unit: 'g', item: 'Shredded Lettuce' },
-          { qty: 1, unit: '', item: 'Lime & Sour Cream' }
-        ],
-        steps: [
-          { title: 'Sear Beef', text: 'Heat 1 tbsp oil on high, brown 900g beef chuck in batches for 5 mins, then transfer to slow cooker.', timers: [{ label: 'Sear Beef', mins: 5 }] },
-          { title: 'Slow Cook', text: 'Add onion, garlic, 2 tbsp Mexican Blend, 400g chopped tomatoes & 250ml stock. Cook Low 6–7 hrs or High 4 hrs.', timers: [{ label: 'Slow Cook (High)', mins: 240 }] },
-          { title: 'Shred & Reserve', text: 'Shred beef with two forks; set aside 350g shredded beef + sauce in the fridge for Friday Rice Bowls!', timers: [] },
-          { title: 'Load Wraps', text: 'Warm 8 tortillas 15 secs/side, fill with beef, lettuce, sour cream & lime.', timers: [] }
-        ],
-        tip: 'Sear the beef and load the slow-cooker pot Wednesday night, chill overnight, then drop into the base Thursday after the school run!'
-      },
-      {
-        id: 'w2-fri', week: 2, day: 'Fri', time: '10 mins', emoji: '🍚',
-        title: 'Loaded Beef Chuck Rice Bowls',
-        tags: ['Leftover Rescue', 'Rice Cooker'],
-        ingredients: [
-          { qty: 350, unit: 'g', item: 'Leftover Beef Chuck (from Thu)' },
-          { qty: 300, unit: 'g', item: 'Long Grain Rice' },
-          { qty: 1, unit: 'tin', item: 'Sweetcorn (drained)' },
-          { qty: 1, unit: '', item: 'Cucumber (diced)' },
-          { qty: 1, unit: '', item: 'Avocado (sliced)' },
-          { qty: 100, unit: 'g', item: 'Cheddar Cheese (grated)' },
-          { qty: 1, unit: '', item: 'Lime' },
-          { qty: null, unit: '', item: 'Fresh Coriander & Sour Cream' }
-        ],
-        steps: [
-          { title: 'Cook Rice', text: 'Rinse 300g long grain rice. Add to Rice Cooker with 450ml water and a pinch of salt.', timers: [] },
-          { title: 'Reheat Beef & Corn', text: 'Tip 350g Thursday beef + sauce into a pan with 3 tbsp water & 1 tin sweetcorn, simmer 5 mins until piping hot.', timers: [{ label: 'Reheat Beef', mins: 5 }] },
-          { title: 'Prep Toppings', text: 'Dice cucumber, slice avocado, grate 100g cheddar, and chop fresh coriander.', timers: [] },
-          { title: 'Build Bowls', text: 'Spoon rice into 4 bowls, pile on hot beef & corn, cheddar, cucumber, avocado, sour cream, coriander & lime.', timers: [] }
-        ],
-        tip: 'Food-Safe & Fast: Uses Thursday slow-cooked beef within 24 hours — zero waste and dinner on the table in 10 mins!'
-      },
+<script>
+// ==================== DATA ====================
+const MEALS = [
+  // WEEK 1
+  {
+    id: 'w1-mon', week: 1, day: 'Mon', time: '25 mins',
+    title: 'Mexican Chilli Beef & Lime Rice',
+    tags: ['Rice Cooker', 'Mexican Blend'],
+    pdf: 'pdfs/w1-mon.pdf',
+    baseServings: 4,
+    rice: { grams: 300, ratio: 1.5, name: 'long grain rice', finish: 'Once cooked, stir in the zest & juice of half the limes.' },
+    tip: 'Night-Before / Workday Tip: Set the Rice Cooker delay timer to finish 30 mins before you get home, and dice the onion the night before!',
+    ingredients: [
+      { qty: 500, unit: 'g', name: 'Lean Beef Mince' },
+      { qty: 300, unit: 'g', name: 'Long Grain Rice' },
+      { qty: 1, unit: 'tin', name: 'Black Beans (drained)' },
+      { qty: 1, unit: 'tin', name: 'Sweetcorn (drained)' },
+      { qty: 400, unit: 'g', name: 'Chopped Tomatoes' },
+      { qty: 1, unit: '', name: 'Brown Onion (diced)' },
+      { qty: 2, unit: 'tbsp', name: 'Mexican Blend' },
+      { qty: 2, unit: '', name: 'Limes' },
+      { qty: 1, unit: '', name: 'Avocado (sliced)' },
+      { qty: null, unit: '', name: 'Fresh Coriander' }
+    ],
+    steps: [
+      { title: 'Cook Lime Rice', text: 'Rinse the long grain rice until clear. Add to the Rice Cooker, fill with water to the matching cup line, and add a pinch of salt. Once cooked, stir in the zest & juice of half the limes.', timers: [] },
+      { title: 'Brown Beef', text: 'Heat 1 tbsp oil in a large pan on medium-high. Fry the beef mince with the diced onion for 5–6 mins until browned.', timers: [{ label: 'Brown Beef', mins: 6 }] },
+      { title: 'Simmer Chilli', text: 'Stir in the Mexican Blend, chopped tomatoes, 100ml water, drained black beans & sweetcorn. Simmer 12 mins until thick.', timers: [{ label: 'Simmer Chilli', mins: 12 }] },
+      { title: 'Build Bowls', text: 'Divide the lime rice into bowls or lunch boxes. Top with chilli beef, sliced avocado, coriander & remaining lime wedges.', timers: [] }
+    ]
+  },
+  {
+    id: 'w1-tue', week: 1, day: 'Tue', time: '20 mins',
+    title: 'Thai Red Chicken Curry & Rice',
+    tags: ['Rice Cooker', 'Quick Curry'],
+    pdf: 'pdfs/w1-tue.pdf',
+    baseServings: 4,
+    rice: { grams: 300, ratio: 1.4, name: 'jasmine rice', finish: '' },
+    tip: 'Night-Before Prep: Cube the chicken breast and slice the red peppers into a lidded tub the night before — 15-min dinner!',
+    ingredients: [
+      { qty: 600, unit: 'g', name: 'Chicken Breasts (cubed)' },
+      { qty: 300, unit: 'g', name: 'Jasmine Rice' },
+      { qty: 400, unit: 'ml', name: 'Coconut Milk' },
+      { qty: 2, unit: 'tbsp', name: 'Thai Red Curry Paste' },
+      { qty: 2, unit: '', name: 'Red Peppers (sliced)' },
+      { qty: 150, unit: 'g', name: 'Sugar Snap Peas' },
+      { qty: 1, unit: '', name: 'Lime' },
+      { qty: null, unit: '', name: 'Fresh Coriander' }
+    ],
+    steps: [
+      { title: 'Jasmine Rice', text: 'Rinse the jasmine rice until clear. Add to the Rice Cooker, fill with water to the matching cup line, and add a pinch of salt. Cook until fluffy.', timers: [] },
+      { title: 'Fry Paste', text: 'Heat 1 tbsp oil in a large pan on medium heat. Fry the Thai red curry paste and sliced red peppers for 2 mins until fragrant.', timers: [{ label: 'Fry Paste', mins: 2 }] },
+      { title: 'Simmer Curry', text: 'Pour in the coconut milk and 50ml water. Add the cubed chicken breast and simmer 10–12 mins. Stir in the sugar snap peas for the final 3 mins.', timers: [{ label: 'Simmer Chicken', mins: 10 }, { label: 'Snap Peas', mins: 3 }] },
+      { title: 'Serve & Box', text: 'Spoon curry over fluffy jasmine rice. Finish with lime juice and fresh coriander. Great for tomorrow’s lunch!', timers: [] }
+    ]
+  },
+  {
+    id: 'w1-wed', week: 1, day: 'Wed', time: '60 mins',
+    title: 'Jacket Potatoes with Beans & Cheese',
+    tags: ['Cozy Classic', 'Veggie'],
+    pdf: 'pdfs/w1-wed.pdf',
+    baseServings: 4,
+    tip: 'Quick Weeknight Tip: Microwave pricked potatoes for 8–10 mins first, then crisp in the 200°C oven for 15 mins to cut cook time in half!',
+    ingredients: [
+      { qty: 4, unit: '', name: 'Large Baking Potatoes' },
+      { qty: 2, unit: 'tins', name: 'Baked Beans' },
+      { qty: 160, unit: 'g', name: 'Cheddar Cheese (grated)' },
+      { qty: 40, unit: 'g', name: 'Butter' },
+      { qty: 1, unit: 'tbsp', name: 'Olive Oil' },
+      { qty: null, unit: '', name: 'Fresh Chives & Side Salad' }
+    ],
+    steps: [
+      { title: 'Prep Potatoes', text: 'Preheat oven to 200°C. Prick the potatoes all over with a fork, rub skins with olive oil and a generous crack of sea salt.', timers: [] },
+      { title: 'Crisp & Bake', text: 'Place directly on the oven rack and bake for 55–60 mins until skins are crisp and centres are soft when squeezed.', timers: [{ label: 'Bake Potatoes', mins: 55 }, { label: 'Quick Microwave', mins: 10 }, { label: 'Quick Oven Crisp', mins: 15 }] },
+      { title: 'Warm Beans', text: 'Empty the baked beans into a saucepan with a crack of black pepper. Heat gently over medium heat for 4–5 mins until piping hot.', timers: [{ label: 'Warm Beans', mins: 5 }] },
+      { title: 'Load & Serve', text: 'Slice a deep cross in each potato and fluff inside with the butter. Pile on hot beans, grated cheddar, and chopped chives.', timers: [] }
+    ]
+  },
+  {
+    id: 'w1-thu', week: 1, day: 'Thu', time: '35 mins',
+    title: 'Braai-Spiced Chicken Traybake',
+    tags: ['Hero Cook', 'SA Braai Blend'],
+    pdf: 'pdfs/w1-thu.pdf',
+    baseServings: 4,
+    tip: 'Night-Before Prep: Toss cubed chicken, peppers & onions with oil and SA Braai Blend in a covered tray overnight (add potatoes & salt right before roasting)!',
+    ingredients: [
+      { qty: 800, unit: 'g', name: 'Chicken Breasts (cubed)' },
+      { qty: 2, unit: '', name: 'Bell Peppers (wedges)' },
+      { qty: 2, unit: '', name: 'Red Onions (wedges)' },
+      { qty: 250, unit: 'g', name: 'Cherry Tomatoes' },
+      { qty: 600, unit: 'g', name: 'Baby Potatoes (halved)' },
+      { qty: 2, unit: 'tbsp', name: 'SA Braai Blend' },
+      { qty: 1, unit: '', name: 'Lemon' },
+      { qty: null, unit: '', name: 'Fresh Coriander' }
+    ],
+    steps: [
+      { title: 'Prep & Chop', text: 'Preheat oven to 200°C. Cut the chicken into chunks, halve the baby potatoes, and chop the peppers and red onions into wedges.', timers: [] },
+      { title: 'Coat in Braai Rub', text: 'In a large bowl, toss the chicken and veg with 2 tbsp olive oil, the SA Braai Blend, and a crack of salt & pepper.', timers: [] },
+      { title: 'Roast Tray', text: 'Spread evenly on a large baking tray. Roast at 200°C for 25–30 mins, adding the cherry tomatoes for the final 10 mins.', timers: [{ label: 'Initial Roast', mins: 20 }, { label: 'Tomatoes Roast', mins: 10 }] },
+      { title: 'Squeeze & Box', text: 'Squeeze over the lemon and scatter fresh coriander. Set aside a quarter of the cooked chicken in the fridge for Friday Wraps!', timers: [] }
+    ]
+  },
+  {
+    id: 'w1-fri', week: 1, day: 'Fri', time: '10 mins',
+    title: 'Quick Braai Chicken Wraps',
+    tags: ['Leftover Rescue', 'SA Braai Blend'],
+    pdf: 'pdfs/w1-fri.pdf',
+    baseServings: 4,
+    tip: 'Food-Safe & Fast: Uses Thursday chicken within 24 hours — zero waste and dinner on the table in 10 mins!',
+    ingredients: [
+      { qty: 200, unit: 'g', name: 'Leftover Braai Chicken (from Thu)' },
+      { qty: 8, unit: '', name: 'Flour Tortillas' },
+      { qty: 0.5, unit: '', name: 'Cabbage (shredded)' },
+      { qty: 2, unit: '', name: 'Carrots (grated)' },
+      { qty: 1, unit: '', name: 'Cucumber (sliced)' },
+      { qty: 3, unit: 'tbsp', name: 'Mayo or Yogurt' },
+      { qty: 0.5, unit: 'tsp', name: 'SA Braai Blend' }
+    ],
+    steps: [
+      { title: 'Shred Chicken', text: 'Shred the leftover Thursday braai chicken with two forks. Warm in a pan with 2 tbsp water for 2 mins if eating hot.', timers: [{ label: 'Warm Chicken', mins: 2 }] },
+      { title: 'Toss Crisp Slaw', text: 'Mix the shredded cabbage and grated carrots in a bowl with the mayo or yogurt, SA Braai Blend, and a crack of pepper.', timers: [] },
+      { title: 'Warm Wraps', text: 'Warm the flour tortillas in a dry frying pan for 15–20 seconds per side so they fold easily without cracking.', timers: [] },
+      { title: 'Roll & Toast', text: 'Layer chicken, slaw, and sliced cucumber down the centre. Roll tightly, toast seam-side down in a dry pan for 1 min, slice and serve!', timers: [{ label: 'Toast Wraps', mins: 1 }] }
+    ]
+  },
 
-      // ---------------- WEEK 3 ----------------
-      {
-        id: 'w3-mon', week: 3, day: 'Mon', time: '20 mins', emoji: '🍝',
-        title: 'Creamy Mediterranean Chicken Rigatoni',
-        tags: ['Quick Pasta', 'Mediterranean Blend'],
-        ingredients: [
-          { qty: 600, unit: 'g', item: 'Chicken Breasts (cubed)' },
-          { qty: 400, unit: 'g', item: 'Rigatoni Pasta' },
-          { qty: 150, unit: 'g', item: 'Baby Spinach' },
-          { qty: 200, unit: 'g', item: 'Cherry Tomatoes (halved)' },
-          { qty: 1, unit: '', item: 'Brown Onion' },
-          { qty: 2, unit: 'cloves', item: 'Garlic' },
-          { qty: 2, unit: 'tbsp', item: 'Mediterranean Blend' },
-          { qty: 150, unit: 'ml', item: 'Double Cream' },
-          { qty: 60, unit: 'g', item: 'Parmesan or Cheddar' }
-        ],
-        steps: [
-          { title: 'Boil Pasta', text: 'Cook 400g rigatoni for 10–11 mins until al dente. Reserve 100ml pasta water before draining.', timers: [{ label: 'Boil Rigatoni', mins: 11 }] },
-          { title: 'Sear Chicken', text: 'Heat 1 tbsp oil, fry diced onion 3 mins, then brown 600g chicken for 5 mins.', timers: [{ label: 'Fry Onion', mins: 3 }, { label: 'Brown Chicken', mins: 5 }] },
-          { title: 'Simmer Sauce', text: 'Add garlic, 2 tbsp Mediterranean Blend & 200g cherry tomatoes for 2 mins; pour in 150ml cream & pasta water, simmer 4 mins.', timers: [{ label: 'Simmer Cream', mins: 4 }] },
-          { title: 'Wilt & Serve', text: 'Toss in rigatoni, 150g spinach & 60g cheese until glossy and wilted.', timers: [] }
-        ],
-        tip: 'Cube the 600g chicken breast and dice the onion into a lidded tub the night before for 20-min weeknight pasta!'
-      },
-      {
-        id: 'w3-tue', week: 3, day: 'Tue', time: '25 mins', emoji: '🥙',
-        title: 'Middle Eastern Beef Kofta & Rice',
-        tags: ['Rice Cooker', 'Middle Eastern Blend'],
-        ingredients: [
-          { qty: 500, unit: 'g', item: 'Lean Beef Mince' },
-          { qty: 300, unit: 'g', item: 'Basmati Rice' },
-          { qty: 2, unit: 'tbsp', item: 'Middle Eastern Blend' },
-          { qty: 1, unit: '', item: 'Cucumber (diced)' },
-          { qty: 200, unit: 'g', item: 'Cherry Tomatoes' },
-          { qty: 1, unit: '', item: 'Red Onion (sliced)' },
-          { qty: 150, unit: 'g', item: 'Natural Yogurt' },
-          { qty: 1, unit: '', item: 'Lemon' },
-          { qty: null, unit: '', item: 'Fresh Parsley' }
-        ],
-        steps: [
-          { title: 'Cook Rice', text: 'Rinse 300g basmati rice. Add to Rice Cooker with 450ml water and a pinch of salt.', timers: [] },
-          { title: 'Shape Koftas', text: 'Mix 500g beef mince with 2 tbsp Middle Eastern Blend, salt & pepper; shape into 12 oval mini koftas.', timers: [] },
-          { title: 'Pan-Fry Koftas', text: 'Heat 1 tbsp oil, fry koftas 8–10 mins turning until golden-brown and cooked through.', timers: [{ label: 'Fry Koftas', mins: 10 }] },
-          { title: 'Salad & Serve', text: 'Toss cucumber, halved tomatoes & red onion with juice of 0.5 lemon; serve koftas over rice with salad, yogurt & parsley.', timers: [] }
-        ],
-        tip: 'Shape the koftas on a covered plate the night before, and set the Rice Cooker delay timer to finish 30 mins before you get home!'
-      },
-      {
-        id: 'w3-wed', week: 3, day: 'Wed', time: '20 mins', emoji: '🍯',
-        title: 'Sticky Honey Garlic Chicken & Rice',
-        tags: ['Rice Cooker', 'East Asian Blend'],
-        ingredients: [
-          { qty: 600, unit: 'g', item: 'Chicken Breasts (cubed)' },
-          { qty: 300, unit: 'g', item: 'Jasmine Rice' },
-          { qty: 1, unit: 'head', item: 'Broccoli (florets)' },
-          { qty: 2, unit: 'tbsp', item: 'East Asian Blend' },
-          { qty: 4, unit: 'tbsp', item: 'Low-Salt Soy Sauce' },
-          { qty: 3, unit: 'tbsp', item: 'Honey' },
-          { qty: 2, unit: 'cloves', item: 'Garlic (crushed)' },
-          { qty: 4, unit: '', item: 'Spring Onions & Sesame Seeds' }
-        ],
-        steps: [
-          { title: 'Jasmine Rice', text: 'Rinse 300g jasmine rice. Add to Rice Cooker with 420ml water and a pinch of salt.', timers: [] },
-          { title: 'Whisk Glaze & Veg', text: 'Whisk 4 tbsp soy, 3 tbsp honey, 2 garlic cloves, 1 tbsp East Asian Blend & 3 tbsp water; steam broccoli 4 mins.', timers: [{ label: 'Steam Broccoli', mins: 4 }] },
-          { title: 'Sear Chicken', text: 'Toss 600g chicken with 1 tbsp East Asian Blend, fry in 1 tbsp oil on high for 6–7 mins.', timers: [{ label: 'Sear Chicken', mins: 7 }] },
-          { title: 'Glaze & Serve', text: 'Pour glaze in, bubble 2–3 mins until sticky; serve over rice with broccoli, spring onions & sesame seeds.', timers: [{ label: 'Bubble Glaze', mins: 3 }] }
-        ],
-        tip: 'Cube the 600g chicken and whisk the glaze in a jar the night before; set the Rice Cooker timer for a 15-min dinner!'
-      },
-      {
-        id: 'w3-thu', week: 3, day: 'Thu', time: '50 mins', emoji: '🍝',
-        title: 'Rich Beef & Hidden-Veg Bolognese',
-        tags: ['Hero Cook', 'Mediterranean Blend'],
-        ingredients: [
-          { qty: 800, unit: 'g', item: 'Lean Beef Mince' },
-          { qty: 400, unit: 'g', item: 'Spaghetti' },
-          { qty: 2, unit: '', item: 'Carrots (grated)' },
-          { qty: 1, unit: '', item: 'Courgette (grated)' },
-          { qty: 1, unit: '', item: 'Brown Onion' },
-          { qty: 2, unit: 'cloves', item: 'Garlic' },
-          { qty: 400, unit: 'g', item: 'Chopped Tomatoes' },
-          { qty: 400, unit: 'g', item: 'Tomato Passata' },
-          { qty: 2, unit: 'tbsp', item: 'Tomato Purée' },
-          { qty: 1, unit: '', item: 'Beef Stock Cube' },
-          { qty: 1, unit: 'tbsp', item: 'Mediterranean Blend' },
-          { qty: 60, unit: 'g', item: 'Grated Cheese' }
-        ],
-        steps: [
-          { title: 'Soften Veg', text: 'Heat 1 tbsp oil, soften 1 diced onion, 2 grated carrots & 1 grated courgette for 6 mins.', timers: [{ label: 'Soften Veg', mins: 6 }] },
-          { title: 'Brown Beef', text: 'High heat, brown 800g beef mince 6 mins; stir in garlic, 2 tbsp tomato purée & 1 tbsp Mediterranean Blend.', timers: [{ label: 'Brown Beef', mins: 6 }] },
-          { title: 'Simmer Rich Ragu', text: 'Add 400g chopped tomatoes, 400g passata, 1 stock cube & 150ml water; simmer 30–40 mins.', timers: [{ label: 'Simmer Ragu', mins: 35 }] },
-          { title: 'Serve & Reserve', text: 'Cook 400g spaghetti, toss with half ragu & 60g cheese; cool & fridge remaining 450g ragu for Friday Pasta Bake!', timers: [] }
-        ],
-        tip: 'Grate the veg Wednesday night, or simmer the ragu low and slow between Thursday school runs for maximum flavour!'
-      },
-      {
-        id: 'w3-fri', week: 3, day: 'Fri', time: '25 mins', emoji: '🧀',
-        title: 'Cheesy Baked Bolognese Pasta',
-        tags: ['Leftover Rescue', 'Quick Pasta'],
-        ingredients: [
-          { qty: 450, unit: 'g', item: 'Leftover Beef Ragu (from Thu)' },
-          { qty: 350, unit: 'g', item: 'Penne Pasta' },
-          { qty: 125, unit: 'g', item: 'Mozzarella Ball (torn)' },
-          { qty: 100, unit: 'g', item: 'Cheddar Cheese (grated)' },
-          { qty: 100, unit: 'g', item: 'Baby Spinach' },
-          { qty: null, unit: '', item: 'Fresh Parsley & Black Pepper' }
-        ],
-        steps: [
-          { title: 'Boil Penne', text: 'Preheat oven to 200°C. Boil 350g penne 8 mins so slightly underdone, then drain.', timers: [{ label: 'Boil Penne', mins: 8 }] },
-          { title: 'Mix with Ragu', text: 'Warm 450g Thursday ragu with 4 tbsp water, wilt 100g spinach, and fold through penne.', timers: [] },
-          { title: 'Top with Cheese', text: 'Tip into a baking dish, scatter 100g cheddar, 125g torn mozzarella & black pepper.', timers: [] },
-          { title: 'Bake Bubbly', text: 'Bake at 200°C for 15 mins until golden & bubbling, rest 3 mins, top with parsley.', timers: [{ label: 'Bake Pasta', mins: 15 }, { label: 'Rest', mins: 3 }] }
-        ],
-        tip: 'Food-Safe & Fast: Uses Thursday beef ragu within 24 hours — zero waste and bubbling cheesy comfort food on Friday night!'
-      },
+  // WEEK 2
+  {
+    id: 'w2-mon', week: 2, day: 'Mon', time: '25 mins',
+    title: 'Creamy Butter Chicken & Basmati',
+    tags: ['Rice Cooker', 'Indian Blend'],
+    pdf: 'pdfs/w2-mon.pdf',
+    baseServings: 4,
+    rice: { grams: 300, ratio: 1.5, name: 'basmati rice', finish: '' },
+    tip: 'Night-Before / Workday Tip: Set the Rice Cooker delay timer to finish 30 mins before you get home, and cube the chicken breast the night before!',
+    ingredients: [
+      { qty: 600, unit: 'g', name: 'Chicken Breasts (cubed)' },
+      { qty: 300, unit: 'g', name: 'Basmati Rice' },
+      { qty: 400, unit: 'g', name: 'Tomato Passata' },
+      { qty: 120, unit: 'ml', name: 'Double Cream' },
+      { qty: 40, unit: 'g', name: 'Butter' },
+      { qty: 1, unit: '', name: 'Brown Onion (diced)' },
+      { qty: 2, unit: 'tbsp', name: 'Garlic & Ginger Paste' },
+      { qty: 2, unit: 'tbsp', name: 'Indian Blend' },
+      { qty: null, unit: '', name: 'Fresh Coriander' }
+    ],
+    steps: [
+      { title: 'Cook Rice', text: 'Rinse the basmati rice until clear. Add to the Rice Cooker, fill with water to the matching cup line, and add a pinch of salt. Cook until fluffy.', timers: [] },
+      { title: 'Brown Chicken', text: 'Melt the butter in a large pan on medium-high. Fry the diced onion for 4 mins, then brown the cubed chicken for 5 mins.', timers: [{ label: 'Fry Onion', mins: 4 }, { label: 'Brown Chicken', mins: 5 }] },
+      { title: 'Simmer Sauce', text: 'Stir in the garlic & ginger paste and Indian Blend for 1 min. Pour in the passata and 100ml water; simmer 10 mins.', timers: [{ label: 'Simmer Sauce', mins: 10 }] },
+      { title: 'Swirl & Serve', text: 'Stir in the double cream and a crack of salt & pepper; warm 2 mins. Spoon over basmati rice with fresh coriander.', timers: [{ label: 'Warm Cream', mins: 2 }] }
+    ]
+  },
+  {
+    id: 'w2-tue', week: 2, day: 'Tue', time: '20 mins',
+    title: 'Teriyaki Salmon & Sticky Rice',
+    tags: ['Rice Cooker', 'East Asian Blend'],
+    pdf: 'pdfs/w2-tue.pdf',
+    baseServings: 4,
+    rice: { grams: 300, ratio: 1.4, name: 'short grain rice', finish: '' },
+    tip: 'Night-Before Prep: Whisk the teriyaki glaze in a jar and cut broccoli florets into a tub the night before for a 15-min dinner!',
+    ingredients: [
+      { qty: 4, unit: '', name: 'Salmon Fillets' },
+      { qty: 300, unit: 'g', name: 'Short Grain Rice' },
+      { qty: 1, unit: 'head', name: 'Broccoli (florets)' },
+      { qty: 4, unit: 'tbsp', name: 'Low-Salt Soy Sauce' },
+      { qty: 2, unit: 'tbsp', name: 'Honey' },
+      { qty: 1, unit: 'tbsp', name: 'Garlic & Ginger Paste' },
+      { qty: 1, unit: 'tbsp', name: 'East Asian Blend' },
+      { qty: 1, unit: 'tbsp', name: 'Sesame Seeds' },
+      { qty: 4, unit: '', name: 'Spring Onions (sliced)' }
+    ],
+    steps: [
+      { title: 'Sticky Rice', text: 'Rinse the short grain rice until clear. Add to the Rice Cooker, fill with water to the matching cup line, and add a pinch of salt. Cook until sticky and tender.', timers: [] },
+      { title: 'Glaze & Steam Veg', text: 'Whisk the soy sauce, honey, garlic & ginger paste, East Asian Blend, and 2 tbsp water. Steam the broccoli florets for 4–5 mins.', timers: [{ label: 'Steam Broccoli', mins: 5 }] },
+      { title: 'Sear Salmon', text: 'Heat 1 tbsp oil in a pan on medium-high. Pan-fry the salmon fillets skin-side down for 4 mins, flip, and cook 2 mins.', timers: [{ label: 'Skin-Side Down', mins: 4 }, { label: 'Flip Salmon', mins: 2 }] },
+      { title: 'Glaze & Serve', text: 'Pour glaze over the salmon and bubble 1–2 mins until glossy. Serve over sticky rice with broccoli, sesame seeds, and spring onions.', timers: [{ label: 'Bubble Glaze', mins: 2 }] }
+    ]
+  },
+  {
+    id: 'w2-wed', week: 2, day: 'Wed', time: '35 mins',
+    title: 'Spiced Cauliflower & Chickpea Bake',
+    tags: ['Veggie Traybake', 'Middle Eastern Blend'],
+    pdf: 'pdfs/w2-wed.pdf',
+    baseServings: 4,
+    tip: 'Night-Before Prep: Chop cauliflower, peppers & onion and toss with oil & spice in a covered tray overnight (keep chickpeas separate so they roast crunchy)!',
+    ingredients: [
+      { qty: 1, unit: 'large', name: 'Cauliflower (florets)' },
+      { qty: 2, unit: 'tins', name: 'Chickpeas (drained & patted dry)' },
+      { qty: 2, unit: '', name: 'Bell Peppers (chunked)' },
+      { qty: 1, unit: '', name: 'Red Onion (wedges)' },
+      { qty: 2, unit: 'tbsp', name: 'Middle Eastern Blend' },
+      { qty: 100, unit: 'g', name: 'Feta Cheese' },
+      { qty: 1, unit: '', name: 'Lemon' },
+      { qty: null, unit: '', name: 'Fresh Parsley' }
+    ],
+    steps: [
+      { title: 'Prep & Toss', text: 'Preheat oven to 200°C. Toss the cauliflower florets, peppers, and red onion with 2 tbsp olive oil, three-quarters of the Middle Eastern Blend, and salt & pepper.', timers: [] },
+      { title: 'Roast Veg', text: 'Spread on a large baking tray and roast at 200°C for 15 mins until starting to char at the edges.', timers: [{ label: 'Roast Veg', mins: 15 }] },
+      { title: 'Crisp Chickpeas', text: 'Toss the patted-dry chickpeas with 1 tbsp olive oil and the remaining Middle Eastern Blend. Add to the tray and roast 15 mins more.', timers: [{ label: 'Crisp Chickpeas', mins: 15 }] },
+      { title: 'Crumble & Serve', text: 'Squeeze over the lemon, crumble feta cheese on top, scatter fresh parsley, and serve hot. Great for work lunches too!', timers: [] }
+    ]
+  },
+  {
+    id: 'w2-thu', week: 2, day: 'Thu', time: '4–7 hrs',
+    title: 'Slow-Cooked Beef Chuck Wraps',
+    tags: ['Hero Cook', 'Mexican Blend'],
+    pdf: 'pdfs/w2-thu.pdf',
+    baseServings: 4,
+    tip: 'Night-Before / Day-Off Tip: Sear the beef and load the slow-cooker pot Wednesday night, chill overnight, then drop into the base Thursday after the school run!',
+    ingredients: [
+      { qty: 900, unit: 'g', name: 'Beef Chuck Steak (chunked)' },
+      { qty: 2, unit: 'tbsp', name: 'Mexican Blend' },
+      { qty: 400, unit: 'g', name: 'Chopped Tomatoes' },
+      { qty: 250, unit: 'ml', name: 'Beef Stock' },
+      { qty: 1, unit: '', name: 'Red Onion (sliced)' },
+      { qty: 2, unit: 'cloves', name: 'Garlic (crushed)' },
+      { qty: 8, unit: '', name: 'Flour Tortillas' },
+      { qty: 100, unit: 'g', name: 'Shredded Lettuce' },
+      { qty: 1, unit: '', name: 'Lime' },
+      { qty: null, unit: '', name: 'Sour Cream' }
+    ],
+    steps: [
+      { title: 'Sear Beef', text: 'Heat 1 tbsp oil in a pan on high. Brown the chunked beef chuck in batches for 4–5 mins until golden, then transfer to the slow cooker.', timers: [{ label: 'Sear Beef', mins: 5 }] },
+      { title: 'Slow Cook', text: 'Add the sliced red onion, crushed garlic, Mexican Blend, chopped tomatoes, beef stock, and salt & pepper. Cook Low 6–7 hrs (or High 4 hrs).', timers: [] },
+      { title: 'Shred & Reserve', text: 'Shred tender beef with two forks in the rich sauce. Set aside about a third of the shredded beef + sauce in the fridge for Friday Rice Bowls!', timers: [] },
+      { title: 'Load Wraps', text: 'Warm the flour tortillas in a dry pan for 15 secs per side. Fill with shredded beef, lettuce, sour cream, and a squeeze of lime.', timers: [] }
+    ]
+  },
+  {
+    id: 'w2-fri', week: 2, day: 'Fri', time: '10 mins',
+    title: 'Loaded Beef Chuck Rice Bowls',
+    tags: ['Leftover Rescue', 'Rice Cooker'],
+    pdf: 'pdfs/w2-fri.pdf',
+    baseServings: 4,
+    rice: { grams: 300, ratio: 1.5, name: 'long grain rice', finish: '' },
+    tip: 'Food-Safe & Fast: Uses Thursday slow-cooked beef within 24 hours — zero waste and dinner on the table in 10 mins!',
+    ingredients: [
+      { qty: 350, unit: 'g', name: 'Leftover Beef Chuck (from Thu)' },
+      { qty: 300, unit: 'g', name: 'Long Grain Rice' },
+      { qty: 1, unit: 'tin', name: 'Sweetcorn (drained)' },
+      { qty: 1, unit: '', name: 'Cucumber (diced)' },
+      { qty: 1, unit: '', name: 'Avocado (sliced)' },
+      { qty: 100, unit: 'g', name: 'Cheddar Cheese (grated)' },
+      { qty: 1, unit: '', name: 'Lime' },
+      { qty: null, unit: '', name: 'Fresh Coriander & Sour Cream' }
+    ],
+    steps: [
+      { title: 'Cook Rice', text: 'Rinse the long grain rice until clear. Add to the Rice Cooker, fill with water to the matching cup line, and add a pinch of salt. Cook until fluffy.', timers: [] },
+      { title: 'Reheat Beef & Corn', text: 'Tip the leftover Thursday beef chuck + sauce into a pan with 3 tbsp water and the drained sweetcorn. Simmer 4–5 mins until piping hot.', timers: [{ label: 'Reheat Beef', mins: 5 }] },
+      { title: 'Prep Toppings', text: 'Dice the cucumber, slice the avocado, grate the cheddar cheese, and chop fresh coriander.', timers: [] },
+      { title: 'Build Bowls', text: 'Spoon fluffy rice into bowls. Pile on hot beef & sweetcorn, cheddar, cucumber, avocado, sour cream, coriander, and a squeeze of lime!', timers: [] }
+    ]
+  },
 
-      // ---------------- WEEK 4 ----------------
-      {
-        id: 'w4-mon', week: 4, day: 'Mon', time: '20 mins', emoji: '🍝',
-        title: 'Smoky Braai Chicken & Pepper Penne',
-        tags: ['Quick Pasta', 'SA Braai Blend'],
-        ingredients: [
-          { qty: 600, unit: 'g', item: 'Chicken Breasts (cubed)' },
-          { qty: 400, unit: 'g', item: 'Penne Pasta' },
-          { qty: 2, unit: '', item: 'Red Peppers (sliced)' },
-          { qty: 1, unit: '', item: 'Red Onion (sliced)' },
-          { qty: 400, unit: 'g', item: 'Tomato Passata' },
-          { qty: 100, unit: 'ml', item: 'Double Cream' },
-          { qty: 2, unit: 'tbsp', item: 'SA Braai Blend' },
-          { qty: 60, unit: 'g', item: 'Cheddar Cheese & Parsley' }
-        ],
-        steps: [
-          { title: 'Boil Penne', text: 'Cook 400g penne for 10 mins, reserving 100ml pasta water before draining.', timers: [{ label: 'Boil Penne', mins: 10 }] },
-          { title: 'Sear Chicken & Veg', text: 'Heat 1 tbsp oil, fry 600g chicken, 2 red peppers & 1 red onion with 2 tbsp SA Braai Blend for 6–7 mins.', timers: [{ label: 'Sear Chicken', mins: 7 }] },
-          { title: 'Simmer Sauce', text: 'Pour in 400g passata, 100ml double cream & 60ml pasta water, simmer 5 mins.', timers: [{ label: 'Simmer Sauce', mins: 5 }] },
-          { title: 'Toss & Serve', text: 'Fold through penne & 60g cheddar, top with parsley & black pepper.', timers: [] }
-        ],
-        tip: 'Toss the cubed chicken breast, peppers & onion with oil and 2 tbsp SA Braai Blend in a tub overnight — 20-min dinner!'
-      },
-      {
-        id: 'w4-tue', week: 4, day: 'Tue', time: '25 mins', emoji: '🌶️',
-        title: 'Mexican Chicken Fajita Sheet Pan',
-        tags: ['One-Tray Bake', 'Mexican Blend'],
-        ingredients: [
-          { qty: 600, unit: 'g', item: 'Chicken Breasts (sliced)' },
-          { qty: 3, unit: '', item: 'Bell Peppers (sliced)' },
-          { qty: 2, unit: '', item: 'Red Onions (sliced)' },
-          { qty: 2, unit: 'tbsp', item: 'Mexican Blend' },
-          { qty: 8, unit: '', item: 'Flour Tortillas' },
-          { qty: 100, unit: 'g', item: 'Cheddar Cheese (grated)' },
-          { qty: 150, unit: 'g', item: 'Sour Cream' },
-          { qty: 2, unit: '', item: 'Limes & Fresh Coriander' }
-        ],
-        steps: [
-          { title: 'Slice & Coat', text: 'Preheat oven to 210°C. Toss 600g sliced chicken, 3 peppers & 2 red onions with 2 tbsp oil, 2 tbsp Mexican Blend, salt & pepper.', timers: [] },
-          { title: 'High-Heat Roast', text: 'Spread in a single layer on a large tray, roast 18–20 mins until charred at edges.', timers: [{ label: 'Roast Fajitas', mins: 20 }] },
-          { title: 'Warm Tortillas', text: 'Wrap 8 tortillas in foil and warm in the oven for the final 3 mins.', timers: [{ label: 'Warm Tortillas', mins: 3 }] },
-          { title: 'Squeeze & Load', text: 'Squeeze 1 lime over the hot tray; serve with tortillas, cheddar, sour cream, coriander & lime wedges.', timers: [] }
-        ],
-        tip: 'Slice chicken, peppers & onions and toss with oil + 2 tbsp Mexican Blend in a covered tray overnight (add salt & lime right before baking)!'
-      },
-      {
-        id: 'w4-wed', week: 4, day: 'Wed', time: '20 mins', emoji: '🍲',
-        title: 'Chorizo, Bean & Tomato Pasta',
-        tags: ['Quick Pasta', 'Mediterranean Blend'],
-        ingredients: [
-          { qty: 200, unit: 'g', item: 'Chorizo Ring (diced)' },
-          { qty: 400, unit: 'g', item: 'Penne Pasta' },
-          { qty: 1, unit: 'tin', item: 'Cannellini Beans (drained)' },
-          { qty: 400, unit: 'g', item: 'Chopped Tomatoes' },
-          { qty: 100, unit: 'g', item: 'Baby Spinach' },
-          { qty: 1, unit: '', item: 'Brown Onion' },
-          { qty: 2, unit: 'cloves', item: 'Garlic' },
-          { qty: 1, unit: 'tbsp', item: 'Mediterranean Blend' },
-          { qty: 60, unit: 'g', item: 'Grated Cheese' }
-        ],
-        steps: [
-          { title: 'Boil Pasta', text: 'Cook 400g penne for 10 mins, reserving 100ml pasta water before draining.', timers: [{ label: 'Boil Penne', mins: 10 }] },
-          { title: 'Crisp Chorizo', text: 'Fry 200g diced chorizo in a dry pan for 3–4 mins until crispy & smoky red oils release.', timers: [{ label: 'Crisp Chorizo', mins: 4 }] },
-          { title: 'Simmer Beans & Tomato', text: 'Add diced onion & garlic 3 mins; stir in 1 tbsp Mediterranean Blend, 400g chopped tomatoes, drained beans & 60ml pasta water, simmer 6 mins.', timers: [{ label: 'Soften Onion', mins: 3 }, { label: 'Simmer Sauce', mins: 6 }] },
-          { title: 'Wilt & Serve', text: 'Fold in penne & 100g spinach until wilted, top with 60g cheese & black pepper.', timers: [] }
-        ],
-        tip: 'Dice the chorizo and brown onion into a lidded pot the night before — zero chopping on Wednesday night!'
-      },
-      {
-        id: 'w4-thu', week: 4, day: 'Thu', time: '30 mins', emoji: '🍛',
-        title: 'Mild Indian Beef Keema & Basmati',
-        tags: ['Hero Cook', 'Rice Cooker', 'Indian Blend'],
-        ingredients: [
-          { qty: 500, unit: 'g', item: 'Lean Beef Mince' },
-          { qty: 600, unit: 'g', item: 'Basmati Rice (chill half for Fri!)' },
-          { qty: 150, unit: 'g', item: 'Frozen Peas' },
-          { qty: 1, unit: '', item: 'Brown Onion (diced)' },
-          { qty: 2, unit: 'tbsp', item: 'Garlic & Ginger Paste' },
-          { qty: 400, unit: 'g', item: 'Chopped Tomatoes' },
-          { qty: 2, unit: 'tbsp', item: 'Indian Blend' },
-          { qty: 150, unit: 'g', item: 'Natural Yogurt & Coriander' }
-        ],
-        steps: [
-          { title: 'Cook Extra Rice', text: 'Rinse 600g basmati rice. Add to Rice Cooker with 900ml water + pinch of salt; cool half rapidly & fridge for Friday Egg Fried Rice!', timers: [] },
-          { title: 'Brown Beef', text: 'Heat 1 tbsp oil, fry 1 diced onion 4 mins, then brown 500g beef mince for 5–6 mins.', timers: [{ label: 'Fry Onion', mins: 4 }, { label: 'Brown Beef', mins: 6 }] },
-          { title: 'Simmer Keema', text: 'Stir in 2 tbsp garlic-ginger paste & 2 tbsp Indian Blend 1 min; add 400g chopped tomatoes & 100ml water, simmer 15 mins.', timers: [{ label: 'Simmer Keema', mins: 15 }] },
-          { title: 'Peas & Serve', text: 'Stir in 150g frozen peas, simmer 3 mins; spoon over hot basmati with yogurt & coriander.', timers: [{ label: 'Simmer Peas', mins: 3 }] }
-        ],
-        tip: 'Food-Safe Rice Tip: Spread the extra cooked rice on a tray to cool within 1 hour, then box & fridge straight away for Friday Egg Fried Rice (within 24 hrs)!'
-      },
-      {
-        id: 'w4-fri', week: 4, day: 'Fri', time: '10 mins', emoji: '🍳',
-        title: '10-Min Egg Fried Rice',
-        tags: ['Leftover Rescue', 'East Asian Blend'],
-        ingredients: [
-          { qty: 600, unit: 'g', item: 'Chilled Basmati Rice (from Thu)' },
-          { qty: 4, unit: '', item: 'Large Eggs (beaten)' },
-          { qty: 150, unit: 'g', item: 'Frozen Peas & Sweetcorn' },
-          { qty: 4, unit: '', item: 'Spring Onions (sliced)' },
-          { qty: 3, unit: 'tbsp', item: 'Low-Salt Soy Sauce' },
-          { qty: 1, unit: 'tbsp', item: 'Sesame or Veg Oil' },
-          { qty: 1, unit: 'tsp', item: 'East Asian Blend' }
-        ],
-        steps: [
-          { title: 'Scramble Eggs', text: 'Heat 0.5 tbsp oil on high, softly scramble 4 beaten eggs 1 min, then push to one side.', timers: [{ label: 'Scramble Eggs', mins: 1 }] },
-          { title: 'Sizzle Rice & Veg', text: 'Add 0.5 tbsp oil, 600g chilled Thursday basmati rice & 150g frozen peas & sweetcorn, stir-fry high heat 4–5 mins until piping hot.', timers: [{ label: 'Stir-Fry Rice', mins: 5 }] },
-          { title: 'Season & Toss', text: 'Sprinkle 1 tsp East Asian Blend & drizzle 3 tbsp low-salt soy sauce, toss fast 2 mins.', timers: [{ label: 'Toss & Steam', mins: 2 }] },
-          { title: 'Finish & Serve', text: 'Fold in 4 sliced spring onions & serve piping hot immediately.', timers: [] }
-        ],
-        tip: 'Food-Safe & Fast: Uses Thursday chilled basmati rice within 24 hours — cold rice fries up fluffy, never mushy, in 10 mins flat!'
-      }
-    ];
+  // WEEK 3
+  {
+    id: 'w3-mon', week: 3, day: 'Mon', time: '20 mins',
+    title: 'Creamy Mediterranean Chicken Rigatoni',
+    tags: ['Quick Pasta', 'Med Blend'],
+    pdf: 'pdfs/w3-mon.pdf',
+    baseServings: 4,
+    tip: 'Night-Before Prep: Cube the chicken breast and dice the onion into a lidded tub the night before — 20-min weeknight pasta!',
+    ingredients: [
+      { qty: 600, unit: 'g', name: 'Chicken Breasts (cubed)' },
+      { qty: 400, unit: 'g', name: 'Rigatoni Pasta' },
+      { qty: 150, unit: 'g', name: 'Baby Spinach' },
+      { qty: 200, unit: 'g', name: 'Cherry Tomatoes (halved)' },
+      { qty: 1, unit: '', name: 'Brown Onion (diced)' },
+      { qty: 2, unit: 'cloves', name: 'Garlic (crushed)' },
+      { qty: 2, unit: 'tbsp', name: 'Mediterranean Blend' },
+      { qty: 150, unit: 'ml', name: 'Double Cream' },
+      { qty: 60, unit: 'g', name: 'Parmesan or Cheddar (grated)' }
+    ],
+    steps: [
+      { title: 'Boil Pasta', text: 'Cook the rigatoni in salted boiling water for 10–11 mins until al dente. Reserve 100ml pasta water, then drain.', timers: [{ label: 'Boil Rigatoni', mins: 11 }] },
+      { title: 'Sear Chicken', text: 'Heat 1 tbsp olive oil in a large pan on medium-high. Fry the diced onion for 3 mins, then brown the cubed chicken for 5 mins.', timers: [{ label: 'Fry Onion', mins: 3 }, { label: 'Brown Chicken', mins: 5 }] },
+      { title: 'Simmer Sauce', text: 'Stir in the crushed garlic, Mediterranean Blend & halved cherry tomatoes for 2 mins. Pour in the double cream & reserved pasta water; simmer 4 mins.', timers: [{ label: 'Simmer Sauce', mins: 4 }] },
+      { title: 'Wilt & Serve', text: 'Toss in the drained rigatoni, baby spinach & grated cheese until glossy and wilted. Season with black pepper and serve!', timers: [] }
+    ]
+  },
+  {
+    id: 'w3-tue', week: 3, day: 'Tue', time: '25 mins',
+    title: 'Middle Eastern Beef Kofta & Rice',
+    tags: ['Rice Cooker', 'Middle Eastern Blend'],
+    pdf: 'pdfs/w3-tue.pdf',
+    baseServings: 4,
+    rice: { grams: 300, ratio: 1.5, name: 'basmati rice', finish: '' },
+    tip: 'Night-Before / Workday Tip: Shape the koftas on a covered plate the night before, and set the Rice Cooker delay timer to finish 30 mins before you get home!',
+    ingredients: [
+      { qty: 500, unit: 'g', name: 'Lean Beef Mince' },
+      { qty: 300, unit: 'g', name: 'Basmati Rice' },
+      { qty: 2, unit: 'tbsp', name: 'Middle Eastern Blend' },
+      { qty: 1, unit: '', name: 'Cucumber (diced)' },
+      { qty: 200, unit: 'g', name: 'Cherry Tomatoes (halved)' },
+      { qty: 1, unit: '', name: 'Red Onion (sliced)' },
+      { qty: 150, unit: 'g', name: 'Natural Yogurt' },
+      { qty: 1, unit: '', name: 'Lemon' },
+      { qty: null, unit: '', name: 'Fresh Parsley' }
+    ],
+    steps: [
+      { title: 'Cook Rice', text: 'Rinse the basmati rice until clear. Add to the Rice Cooker, fill with water to the matching cup line, and add a pinch of salt. Cook until fluffy.', timers: [] },
+      { title: 'Shape Koftas', text: 'Mix the beef mince with the Middle Eastern Blend and salt & pepper. Shape into oval mini koftas (about 3 per serving).', timers: [] },
+      { title: 'Pan-Fry Koftas', text: 'Heat 1 tbsp olive oil in a large pan on medium-high. Fry koftas for 8–10 mins, turning until golden-brown and cooked through.', timers: [{ label: 'Fry Koftas', mins: 9 }] },
+      { title: 'Salad & Serve', text: 'Toss the diced cucumber, halved tomatoes & sliced red onion with the lemon juice. Serve koftas over rice with salad, yogurt & parsley.', timers: [] }
+    ]
+  },
+  {
+    id: 'w3-wed', week: 3, day: 'Wed', time: '20 mins',
+    title: 'Sticky Honey Garlic Chicken & Rice',
+    tags: ['Rice Cooker', 'East Asian Blend'],
+    pdf: 'pdfs/w3-wed.pdf',
+    baseServings: 4,
+    rice: { grams: 300, ratio: 1.4, name: 'jasmine rice', finish: '' },
+    tip: 'Night-Before / Workday Tip: Cube the chicken and whisk the glaze in a jar the night before; set the Rice Cooker timer for a 15-min dinner!',
+    ingredients: [
+      { qty: 600, unit: 'g', name: 'Chicken Breasts (cubed)' },
+      { qty: 300, unit: 'g', name: 'Jasmine Rice' },
+      { qty: 1, unit: 'head', name: 'Broccoli (florets)' },
+      { qty: 2, unit: 'tbsp', name: 'East Asian Blend' },
+      { qty: 4, unit: 'tbsp', name: 'Low-Salt Soy Sauce' },
+      { qty: 3, unit: 'tbsp', name: 'Honey' },
+      { qty: 2, unit: 'cloves', name: 'Garlic (crushed)' },
+      { qty: 4, unit: '', name: 'Spring Onions (sliced)' },
+      { qty: null, unit: '', name: 'Sesame Seeds' }
+    ],
+    steps: [
+      { title: 'Jasmine Rice', text: 'Rinse the jasmine rice until clear. Add to the Rice Cooker, fill with water to the matching cup line, and add a pinch of salt. Cook until fluffy.', timers: [] },
+      { title: 'Whisk Glaze & Veg', text: 'Whisk the soy sauce, honey, crushed garlic, half the East Asian Blend & 3 tbsp water. Steam the broccoli florets for 4 mins.', timers: [{ label: 'Steam Broccoli', mins: 4 }] },
+      { title: 'Sear Chicken', text: 'Toss the cubed chicken breast with the remaining East Asian Blend. Fry in 1 tbsp oil on high for 6–7 mins until golden.', timers: [{ label: 'Sear Chicken', mins: 7 }] },
+      { title: 'Glaze & Serve', text: 'Pour glaze into the pan and bubble 2–3 mins until sticky and glossy. Serve over rice with broccoli, spring onions & sesame seeds.', timers: [{ label: 'Sticky Glaze', mins: 3 }] }
+    ]
+  },
+  {
+    id: 'w3-thu', week: 3, day: 'Thu', time: '50 mins',
+    title: 'Rich Beef & Hidden-Veg Bolognese',
+    tags: ['Hero Cook', 'Med Blend'],
+    pdf: 'pdfs/w3-thu.pdf',
+    baseServings: 4,
+    tip: 'Day-Off Tip: Grate the veg Wednesday night, or simmer the ragu low and slow between Thursday school runs for maximum flavour!',
+    ingredients: [
+      { qty: 800, unit: 'g', name: 'Lean Beef Mince' },
+      { qty: 400, unit: 'g', name: 'Spaghetti' },
+      { qty: 2, unit: '', name: 'Carrots (grated)' },
+      { qty: 1, unit: '', name: 'Courgette (grated)' },
+      { qty: 1, unit: '', name: 'Brown Onion (diced)' },
+      { qty: 2, unit: 'cloves', name: 'Garlic (crushed)' },
+      { qty: 400, unit: 'g', name: 'Chopped Tomatoes' },
+      { qty: 400, unit: 'g', name: 'Tomato Passata' },
+      { qty: 2, unit: 'tbsp', name: 'Tomato Purée' },
+      { qty: 1, unit: '', name: 'Beef Stock Cube' },
+      { qty: 1, unit: 'tbsp', name: 'Mediterranean Blend' },
+      { qty: 60, unit: 'g', name: 'Grated Cheese' }
+    ],
+    steps: [
+      { title: 'Soften Veg', text: 'Heat 1 tbsp olive oil in a large pot. Soften the diced onion, grated carrots & grated courgette for 6 mins until sweet.', timers: [{ label: 'Soften Veg', mins: 6 }] },
+      { title: 'Brown Beef', text: 'Turn heat to high, add the beef mince and brown for 6 mins. Stir in the crushed garlic, tomato purée & Mediterranean Blend.', timers: [{ label: 'Brown Beef', mins: 6 }] },
+      { title: 'Simmer Rich Ragu', text: 'Add the chopped tomatoes, passata, beef stock cube & 150ml water. Simmer gently 30–40 mins until thick and rich.', timers: [{ label: 'Simmer Ragu', mins: 35 }] },
+      { title: 'Serve & Reserve', text: 'Cook the spaghetti; toss with half the ragu and the grated cheese. Cool and fridge the remaining half of the ragu for Friday Pasta Bake!', timers: [{ label: 'Boil Spaghetti', mins: 10 }] }
+    ]
+  },
+  {
+    id: 'w3-fri', week: 3, day: 'Fri', time: '25 mins',
+    title: 'Cheesy Baked Bolognese Pasta',
+    tags: ['Leftover Rescue', 'Comfort Bake'],
+    pdf: 'pdfs/w3-fri.pdf',
+    baseServings: 4,
+    tip: 'Food-Safe & Fast: Uses Thursday beef ragu within 24 hours — zero waste and bubbling cheesy comfort food on Friday night!',
+    ingredients: [
+      { qty: 450, unit: 'g', name: 'Leftover Beef Ragu (from Thu)' },
+      { qty: 350, unit: 'g', name: 'Penne Pasta' },
+      { qty: 125, unit: 'g', name: 'Mozzarella Ball (torn)' },
+      { qty: 100, unit: 'g', name: 'Cheddar Cheese (grated)' },
+      { qty: 100, unit: 'g', name: 'Baby Spinach' },
+      { qty: null, unit: '', name: 'Fresh Parsley & Black Pepper' }
+    ],
+    steps: [
+      { title: 'Boil Penne', text: 'Preheat oven to 200°C. Boil the penne in salted water for 8 mins (2 mins underdone so it stays firm in the oven). Drain.', timers: [{ label: 'Boil Penne', mins: 8 }] },
+      { title: 'Mix with Ragu', text: 'Warm the leftover Thursday beef ragu with 4 tbsp water in a pan. Stir in the baby spinach until wilted, then fold through the penne.', timers: [] },
+      { title: 'Top with Cheese', text: 'Tip into a baking dish. Scatter over the grated cheddar, torn mozzarella, and a generous crack of black pepper.', timers: [] },
+      { title: 'Bake Bubbly', text: 'Bake at 200°C for 15 mins until golden, bubbling, and piping hot throughout. Rest 3 mins, top with parsley, and serve!', timers: [{ label: 'Oven Bake', mins: 15 }, { label: 'Rest', mins: 3 }] }
+    ]
+  },
 
-    const LIDL_LISTS = {
-      1: [
-        { aisle: 'Produce', icon: '🥦', items: ['2 Bell Peppers', '2 Red Peppers', '2 Red Onions', '1 Brown Onion', '250g Cherry Tomatoes', '600g Baby Potatoes', '4 Baking Potatoes', '150g Sugar Snap Peas', '1/2 Cabbage', '2 Carrots', '1 Cucumber', '1 Avocado', '1 Lemon', '3 Limes', 'Fresh Coriander & Chives'] },
-        { aisle: 'Meat', icon: '🥩', items: ['1.4kg Chicken Breasts', '500g Lean Beef Mince'] },
-        { aisle: 'Chilled & Bakery', icon: '🧀', items: ['160g Cheddar Cheese', 'Butter', 'Mayo / Yogurt', '8 Flour Tortillas'] },
-        { aisle: 'Tins & Dry Goods', icon: '🥫', items: ['300g Long Grain Rice', '300g Jasmine Rice', '1 tin Black Beans', '1 tin Sweetcorn', '400g Chopped Tomatoes', '400ml Coconut Milk', '2 tins Baked Beans', 'Thai Red Curry Paste'] },
-        { aisle: 'Pantry & Spice Jars', icon: '🫙', items: ['SA Braai Blend jar', 'Mexican Blend jar', 'Olive Oil', 'Salt & Pepper'] }
-      ],
-      2: [
-        { aisle: 'Produce', icon: '🥦', items: ['1 Large Cauliflower', '1 Head Broccoli', '2 Bell Peppers', '2 Red Onions', '1 Brown Onion', '1 Cucumber', '100g Shredded Lettuce', '1 Avocado', '1 Lemon', '2 Limes', 'Garlic', 'Spring Onions', 'Coriander & Parsley'] },
-        { aisle: 'Meat & Fish', icon: '🐟', items: ['900g Beef Chuck Steak', '600g Chicken Breasts', '4 Salmon Fillets'] },
-        { aisle: 'Chilled & Bakery', icon: '🧀', items: ['120ml Double Cream', '100g Feta Cheese', '100g Cheddar Cheese', '40g Butter', 'Sour Cream', '8 Flour Tortillas'] },
-        { aisle: 'Tins & Dry Goods', icon: '🥫', items: ['300g Basmati Rice', '300g Short Grain Rice', '300g Long Grain Rice', '400g Tomato Passata', '400g Chopped Tomatoes', '2 tins Chickpeas', '1 tin Sweetcorn', '250ml Beef Stock', 'Soy Sauce', 'Honey & Sesame Seeds', 'Garlic & Ginger Paste'] },
-        { aisle: 'Pantry & Spice Jars', icon: '🫙', items: ['Indian, East Asian, Middle Eastern & Mexican Blend jars', 'Olive Oil', 'Salt & Pepper'] }
-      ],
-      3: [
-        { aisle: 'Produce', icon: '🥦', items: ['2 Brown Onions', '1 Red Onion', '1 Bulb Garlic', '250g Baby Spinach', '400g Cherry Tomatoes', '1 Cucumber', '1 Head Broccoli', '2 Carrots', '1 Courgette', '1 Lemon', '4 Spring Onions', 'Fresh Parsley'] },
-        { aisle: 'Meat', icon: '🥩', items: ['1.2kg Chicken Breasts', '1.3kg Lean Beef Mince'] },
-        { aisle: 'Chilled & Dairy', icon: '🧀', items: ['150ml Double Cream', '150g Natural Yogurt', '125g Mozzarella Ball', '220g Cheddar / Parmesan'] },
-        { aisle: 'Tins & Dry Goods', icon: '🥫', items: ['400g Rigatoni', '400g Spaghetti', '350g Penne', '300g Basmati Rice', '300g Jasmine Rice', '400g Chopped Tomatoes', '400g Passata', 'Tomato Purée & Beef Stock', 'Low-Salt Soy Sauce', 'Honey & Sesame'] },
-        { aisle: 'Pantry & Spice Jars', icon: '🫙', items: ['Mediterranean, Middle Eastern & East Asian Blend jars', 'Olive Oil', 'Salt & Pepper'] }
-      ],
-      4: [
-        { aisle: 'Produce', icon: '🥦', items: ['3 Bell Peppers', '2 Red Peppers', '3 Red Onions', '2 Brown Onions', '1 Bulb Garlic', '100g Baby Spinach', '4 Spring Onions', '2 Limes', 'Fresh Coriander & Parsley'] },
-        { aisle: 'Meat', icon: '🥩', items: ['1.2kg Chicken Breasts', '500g Lean Beef Mince', '200g Chorizo Ring'] },
-        { aisle: 'Chilled & Bakery', icon: '🧀', items: ['4 Large Eggs', '100ml Double Cream', '150g Sour Cream', '150g Natural Yogurt', '220g Cheddar Cheese', '8 Flour Tortillas'] },
-        { aisle: 'Tins, Frozen & Dry', icon: '🥫', items: ['800g Penne Pasta', '600g Basmati Rice', '2 tins Chopped Tomatoes', '400g Tomato Passata', '1 tin Cannellini Beans', '300g Frozen Peas & Sweetcorn', 'Garlic & Ginger Paste', 'Low-Salt Soy & Sesame Oil'] },
-        { aisle: 'Pantry & Spice Jars', icon: '🫙', items: ['SA Braai, Mexican, Indian & East Asian Blend jars', 'Olive Oil', 'Salt & Pepper'] }
+  // WEEK 4
+  {
+    id: 'w4-mon', week: 4, day: 'Mon', time: '20 mins',
+    title: 'Smoky Braai Chicken & Pepper Penne',
+    tags: ['Quick Pasta', 'SA Braai Blend'],
+    pdf: 'pdfs/w4-mon.pdf',
+    baseServings: 4,
+    tip: 'Night-Before Prep: Toss the cubed chicken breast, peppers & onion with oil and SA Braai Blend in a tub overnight — 20-min dinner!',
+    ingredients: [
+      { qty: 600, unit: 'g', name: 'Chicken Breasts (cubed)' },
+      { qty: 400, unit: 'g', name: 'Penne Pasta' },
+      { qty: 2, unit: '', name: 'Red Peppers (sliced)' },
+      { qty: 1, unit: '', name: 'Red Onion (sliced)' },
+      { qty: 400, unit: 'g', name: 'Tomato Passata' },
+      { qty: 100, unit: 'ml', name: 'Double Cream' },
+      { qty: 2, unit: 'tbsp', name: 'SA Braai Blend' },
+      { qty: 60, unit: 'g', name: 'Cheddar Cheese (grated)' },
+      { qty: null, unit: '', name: 'Fresh Parsley' }
+    ],
+    steps: [
+      { title: 'Boil Penne', text: 'Cook the penne in salted boiling water for 10 mins until al dente. Reserve 100ml pasta water, then drain.', timers: [{ label: 'Boil Penne', mins: 10 }] },
+      { title: 'Sear Chicken & Veg', text: 'Heat 1 tbsp olive oil in a large pan on medium-high. Fry the cubed chicken, sliced red peppers & red onion with the SA Braai Blend for 6–7 mins.', timers: [{ label: 'Sear Chicken', mins: 7 }] },
+      { title: 'Simmer Sauce', text: 'Pour in the passata, double cream & 60ml reserved pasta water. Simmer 5 mins until rich, smoky, and glossy.', timers: [{ label: 'Simmer Sauce', mins: 5 }] },
+      { title: 'Toss & Serve', text: 'Fold through the drained penne and grated cheddar until coated. Top with fresh parsley and black pepper!', timers: [] }
+    ]
+  },
+  {
+    id: 'w4-tue', week: 4, day: 'Tue', time: '25 mins',
+    title: 'Mexican Chicken Fajita Sheet Pan',
+    tags: ['One-Tray Bake', 'Mexican Blend'],
+    pdf: 'pdfs/w4-tue.pdf',
+    baseServings: 4,
+    tip: 'Night-Before Prep: Slice chicken, peppers & onions and toss with oil + Mexican Blend in a covered tray overnight (add salt & lime right before baking)!',
+    ingredients: [
+      { qty: 600, unit: 'g', name: 'Chicken Breasts (sliced)' },
+      { qty: 3, unit: '', name: 'Bell Peppers (sliced)' },
+      { qty: 2, unit: '', name: 'Red Onions (sliced)' },
+      { qty: 2, unit: 'tbsp', name: 'Mexican Blend' },
+      { qty: 8, unit: '', name: 'Flour Tortillas' },
+      { qty: 100, unit: 'g', name: 'Cheddar Cheese (grated)' },
+      { qty: 150, unit: 'g', name: 'Sour Cream' },
+      { qty: 2, unit: '', name: 'Limes' },
+      { qty: null, unit: '', name: 'Fresh Coriander' }
+    ],
+    steps: [
+      { title: 'Slice & Coat', text: 'Preheat oven to 210°C. Toss the sliced chicken, peppers & red onions with 2 tbsp olive oil, the Mexican Blend & salt and pepper.', timers: [] },
+      { title: 'High-Heat Roast', text: 'Spread in a single layer on a large baking tray. Roast 18–20 mins until chicken is cooked through and peppers are charred at the edges.', timers: [{ label: 'Roast Fajitas', mins: 19 }] },
+      { title: 'Warm Tortillas', text: 'Wrap the flour tortillas in foil and pop in the oven for the final 3 mins (or warm 15 secs per side in a dry pan).', timers: [{ label: 'Warm Tortillas', mins: 3 }] },
+      { title: 'Squeeze & Load', text: 'Squeeze half the limes over the hot tray. Serve with warm tortillas, grated cheddar, sour cream, coriander & extra lime wedges!', timers: [] }
+    ]
+  },
+  {
+    id: 'w4-wed', week: 4, day: 'Wed', time: '20 mins',
+    title: 'Chorizo, Bean & Tomato Pasta',
+    tags: ['Super-Quick 20m', 'Med Blend'],
+    pdf: 'pdfs/w4-wed.pdf',
+    baseServings: 4,
+    tip: 'Night-Before Prep: Dice the chorizo and brown onion into a lidded pot the night before — zero chopping on Wednesday night!',
+    ingredients: [
+      { qty: 200, unit: 'g', name: 'Chorizo Ring (diced)' },
+      { qty: 400, unit: 'g', name: 'Penne Pasta' },
+      { qty: 1, unit: 'tin', name: 'Cannellini Beans (drained)' },
+      { qty: 400, unit: 'g', name: 'Chopped Tomatoes' },
+      { qty: 100, unit: 'g', name: 'Baby Spinach' },
+      { qty: 1, unit: '', name: 'Brown Onion (diced)' },
+      { qty: 2, unit: 'cloves', name: 'Garlic (crushed)' },
+      { qty: 1, unit: 'tbsp', name: 'Mediterranean Blend' },
+      { qty: 60, unit: 'g', name: 'Grated Cheese' }
+    ],
+    steps: [
+      { title: 'Boil Pasta', text: 'Cook the penne in salted boiling water for 10 mins until al dente. Reserve 100ml pasta water, then drain.', timers: [{ label: 'Boil Penne', mins: 10 }] },
+      { title: 'Crisp Chorizo', text: 'Fry the diced chorizo in a dry large pan on medium for 3–4 mins until crispy and the smoky red oils release.', timers: [{ label: 'Crisp Chorizo', mins: 4 }] },
+      { title: 'Simmer Beans & Tomato', text: 'Add the diced onion & crushed garlic for 3 mins. Stir in the Mediterranean Blend, chopped tomatoes, drained beans & 60ml pasta water; simmer 6 mins.', timers: [{ label: 'Soften Onion', mins: 3 }, { label: 'Simmer Sauce', mins: 6 }] },
+      { title: 'Wilt & Serve', text: 'Fold in the drained penne and baby spinach until wilted. Top with grated cheese and black pepper!', timers: [] }
+    ]
+  },
+  {
+    id: 'w4-thu', week: 4, day: 'Thu', time: '30 mins',
+    title: 'Mild Indian Beef Keema & Basmati',
+    tags: ['Hero Cook', 'Rice Cooker', 'Indian Blend'],
+    pdf: 'pdfs/w4-thu.pdf',
+    baseServings: 4,
+    rice: { grams: 600, ratio: 1.5, name: 'basmati rice', finish: 'Once cooked, cool half rapidly on a tray & fridge straight away for Friday Egg Fried Rice!' },
+    tip: 'Food-Safe Rice Tip: Spread the extra cooked rice on a tray to cool within 1 hour, then box & fridge straight away for Friday Egg Fried Rice (within 24 hrs)!',
+    ingredients: [
+      { qty: 500, unit: 'g', name: 'Lean Beef Mince' },
+      { qty: 600, unit: 'g', name: 'Basmati Rice (chill half for Fri!)' },
+      { qty: 150, unit: 'g', name: 'Frozen Peas' },
+      { qty: 1, unit: '', name: 'Brown Onion (diced)' },
+      { qty: 2, unit: 'tbsp', name: 'Garlic & Ginger Paste' },
+      { qty: 400, unit: 'g', name: 'Chopped Tomatoes' },
+      { qty: 2, unit: 'tbsp', name: 'Indian Blend' },
+      { qty: 150, unit: 'g', name: 'Natural Yogurt' },
+      { qty: null, unit: '', name: 'Fresh Coriander' }
+    ],
+    steps: [
+      { title: 'Cook Extra Rice', text: 'Rinse the basmati rice until clear. Add to the Rice Cooker, fill with water to the matching cup line, and add a pinch of salt. Once cooked, cool half rapidly & fridge for Friday Egg Fried Rice!', timers: [] },
+      { title: 'Brown Beef', text: 'Heat 1 tbsp oil in a large pan on medium-high. Fry the diced onion for 4 mins, then brown the beef mince for 5–6 mins.', timers: [{ label: 'Fry Onion', mins: 4 }, { label: 'Brown Beef', mins: 6 }] },
+      { title: 'Simmer Keema', text: 'Stir in the garlic-ginger paste & Indian Blend for 1 min. Add the chopped tomatoes & 100ml water; simmer 15 mins.', timers: [{ label: 'Simmer Keema', mins: 15 }] },
+      { title: 'Peas & Serve', text: 'Stir in the frozen peas and simmer 3 mins. Spoon over hot basmati rice with cool yogurt & fresh coriander!', timers: [{ label: 'Simmer Peas', mins: 3 }] }
+    ]
+  },
+  {
+    id: 'w4-fri', week: 4, day: 'Fri', time: '10 mins',
+    title: '10-Min Egg Fried Rice',
+    tags: ['Leftover Rescue', 'East Asian Blend'],
+    pdf: 'pdfs/w4-fri.pdf',
+    baseServings: 4,
+    tip: 'Food-Safe & Fast: Uses Thursday chilled basmati rice within 24 hours — cold rice fries up fluffy, never mushy, in 10 mins flat!',
+    ingredients: [
+      { qty: 600, unit: 'g', name: 'Chilled Basmati Rice (from Thu)' },
+      { qty: 4, unit: '', name: 'Large Eggs (beaten)' },
+      { qty: 150, unit: 'g', name: 'Frozen Peas & Sweetcorn' },
+      { qty: 4, unit: '', name: 'Spring Onions (sliced)' },
+      { qty: 3, unit: 'tbsp', name: 'Low-Salt Soy Sauce' },
+      { qty: 1, unit: 'tbsp', name: 'Sesame or Veg Oil' },
+      { qty: 1, unit: 'tsp', name: 'East Asian Blend' }
+    ],
+    steps: [
+      { title: 'Scramble Eggs', text: 'Heat ½ tbsp oil in a large wok or frying pan on high. Pour in the beaten eggs, scramble softly for 1 min, then push to one side.', timers: [{ label: 'Scramble Eggs', mins: 1 }] },
+      { title: 'Sizzle Rice & Veg', text: 'Add ½ tbsp oil, the chilled Thursday basmati rice & frozen peas & sweetcorn. Stir-fry on high heat for 4–5 mins until piping hot.', timers: [{ label: 'Stir-Fry Rice', mins: 5 }] },
+      { title: 'Season & Toss', text: 'Sprinkle over the East Asian Blend and drizzle in the low-salt soy sauce. Toss fast for 2 mins so every grain is coated and steaming.', timers: [{ label: 'Toss & Steam', mins: 2 }] },
+      { title: 'Finish & Serve', text: 'Fold in the sliced spring onions and serve piping hot immediately (ensure rice is steaming hot throughout).', timers: [] }
+    ]
+  }
+];
+
+const SHOPPING_LISTS = {
+  1: {
+    pdf: 'pdfs/w1-shop.pdf',
+    menu: [
+      'Mon: Mexican Chilli Beef & Lime Rice',
+      'Tue: Thai Red Chicken Curry & Jasmine Rice',
+      'Wed: Jacket Potatoes with Beans & Cheese',
+      'Thu (Hero): Braai-Spiced Chicken Traybake',
+      'Fri (Rescue): Quick Braai Chicken Wraps'
+    ],
+    aisles: {
+      'Produce': ['2 Bell Peppers', '2 Red Peppers', '2 Red Onions', '1 Brown Onion', '250g Cherry Tomatoes', '600g Baby Potatoes', '4 Large Baking Potatoes', '150g Sugar Snap Peas', '½ Cabbage', '2 Carrots', '1 Cucumber', '1 Avocado', '1 Lemon', '3 Limes', 'Fresh Coriander & Chives'],
+      'Meat': ['1.4kg Chicken Breasts', '500g Lean Beef Mince'],
+      'Chilled & Bakery': ['160g Cheddar Cheese', 'Butter', 'Mayo / Yogurt', '8 Flour Tortillas'],
+      'Tins & Dry Goods': ['300g Long Grain Rice', '300g Jasmine Rice', '1 tin Black Beans', '1 tin Sweetcorn', '400g Chopped Tomatoes', '400ml Coconut Milk', '2 tins Baked Beans', 'Thai Red Curry Paste'],
+      'Pantry & Spice Jars': ['SA Braai Blend jar', 'Mexican Blend jar', 'Olive Oil', 'Salt & Pepper']
+    }
+  },
+  2: {
+    pdf: 'pdfs/w2-shop.pdf',
+    menu: [
+      'Mon: Creamy Butter Chicken & Basmati',
+      'Tue: Teriyaki Salmon & Sticky Rice',
+      'Wed: Spiced Cauliflower & Chickpea Bake',
+      'Thu (Hero): Slow-Cooked Beef Chuck Wraps',
+      'Fri (Rescue): Loaded Beef Chuck Rice Bowls'
+    ],
+    aisles: {
+      'Produce': ['1 Large Cauliflower', '1 Head Broccoli', '2 Bell Peppers', '2 Red Onions', '1 Brown Onion', '1 Cucumber', '100g Shredded Lettuce', '1 Avocado', '1 Lemon & 2 Limes', 'Garlic & Spring Onions', 'Coriander & Parsley'],
+      'Meat & Fish': ['900g Beef Chuck Steak', '600g Chicken Breasts', '4 Salmon Fillets'],
+      'Chilled & Bakery': ['120ml Double Cream', '100g Feta Cheese', '100g Cheddar Cheese', '40g Butter', 'Sour Cream', '8 Flour Tortillas'],
+      'Tins & Dry Goods': ['300g Basmati Rice', '300g Short Grain Rice', '300g Long Grain Rice', '400g Tomato Passata', '400g Chopped Tomatoes', '2 tins Chickpeas', '1 tin Sweetcorn', '250ml Beef Stock', 'Soy Sauce, Honey & Sesame Seeds', 'Garlic & Ginger Paste'],
+      'Pantry & Spice Jars': ['Indian, East Asian, Middle Eastern & Mexican Blend jars', 'Olive Oil', 'Salt & Pepper']
+    }
+  },
+  3: {
+    pdf: 'pdfs/w3-shop.pdf',
+    menu: [
+      'Mon: Creamy Mediterranean Chicken Rigatoni',
+      'Tue: Middle Eastern Beef Kofta & Rice',
+      'Wed: Sticky Honey Garlic Chicken & Rice',
+      'Thu (Hero): Rich Beef & Hidden-Veg Bolognese',
+      'Fri (Rescue): Cheesy Baked Bolognese Pasta'
+    ],
+    aisles: {
+      'Produce': ['2 Brown Onions', '1 Red Onion', '1 Bulb Garlic', '250g Baby Spinach', '400g Cherry Tomatoes', '1 Cucumber', '1 Head Broccoli', '2 Carrots', '1 Courgette', '1 Lemon', '4 Spring Onions', 'Fresh Parsley'],
+      'Meat': ['1.2kg Chicken Breasts', '1.3kg Lean Beef Mince'],
+      'Chilled & Dairy': ['150ml Double Cream', '150g Natural Yogurt', '125g Mozzarella Ball', '220g Cheddar / Parmesan'],
+      'Tins & Dry Goods': ['400g Rigatoni', '400g Spaghetti', '350g Penne', '300g Basmati Rice', '300g Jasmine Rice', '400g Chopped Tomatoes', '400g Passata', 'Tomato Purée & Beef Stock', 'Low-Salt Soy Sauce, Honey & Sesame'],
+      'Pantry & Spice Jars': ['Mediterranean, Middle Eastern & East Asian Blend jars', 'Olive Oil', 'Salt & Pepper']
+    }
+  },
+  4: {
+    pdf: 'pdfs/w4-shop.pdf',
+    menu: [
+      'Mon: Smoky Braai Chicken & Pepper Penne',
+      'Tue: Mexican Chicken Fajita Sheet Pan',
+      'Wed: Chorizo, Bean & Tomato Pasta',
+      'Thu (Hero): Mild Indian Beef Keema & Basmati',
+      'Fri (Rescue): 10-Min Egg Fried Rice'
+    ],
+    aisles: {
+      'Produce': ['3 Bell Peppers', '2 Red Peppers', '3 Red Onions', '2 Brown Onions', '1 Bulb Garlic', '100g Baby Spinach', '4 Spring Onions', '2 Limes', 'Fresh Coriander & Parsley'],
+      'Meat': ['1.2kg Chicken Breasts', '500g Lean Beef Mince', '200g Chorizo Ring'],
+      'Chilled & Bakery': ['4 Large Eggs', '100ml Double Cream', '150g Sour Cream', '150g Natural Yogurt', '220g Cheddar Cheese', '8 Flour Tortillas'],
+      'Tins, Frozen & Dry': ['800g Penne Pasta', '600g Basmati Rice', '2 tins Chopped Tomatoes', '400g Tomato Passata', '1 tin Cannellini Beans', '300g Frozen Peas & Sweetcorn', 'Garlic & Ginger Paste', 'Low-Salt Soy & Sesame Oil'],
+      'Pantry & Spice Jars': ['SA Braai, Mexican, Indian & East Asian Blend jars', 'Olive Oil', 'Salt & Pepper']
+    }
+  }
+};
+
+const SPICE_BLENDS = [
+  {
+    id: 'indian', name: '1. Indian Spice Blend', color: 'from-amber-500 to-orange-600',
+    pdf: 'pdfs/spice-indian.pdf', yieldG: 277,
+    ingredients: [
+      { qty: 70, name: 'Whole Cumin Seeds' },
+      { qty: 70, name: 'Whole Coriander Seeds' },
+      { qty: 45, name: 'Ground Turmeric' },
+      { qty: 40, name: 'Garam Masala' },
+      { qty: 40, name: 'Sweet Paprika' },
+      { qty: 12, name: 'MSG' }
+    ],
+    steps: [
+      'Dry-toast whole cumin & coriander seeds in a dry pan on medium for 2–3 mins until fragrant. Cool completely.',
+      'Crush cooled seeds in a pestle & mortar or blitz in your Magimix spice blender until finely ground.',
+      'Combine ground seeds in a bowl with turmeric, garam masala, sweet paprika, and MSG.',
+      'Funnel into a clean, dry 500ml jar. Label with date. Use 2 tbsp per 4-person curry!'
+    ]
+  },
+  {
+    id: 'mexican', name: '2. Mexican Spice Blend', color: 'from-red-500 to-orange-600',
+    pdf: 'pdfs/spice-mexican.pdf', yieldG: 277,
+    ingredients: [
+      { qty: 80, name: 'Whole Cumin Seeds' },
+      { qty: 70, name: 'Smoked Paprika' },
+      { qty: 45, name: 'Dried Oregano' },
+      { qty: 35, name: 'Garlic Powder' },
+      { qty: 35, name: 'Onion Powder' },
+      { qty: 12, name: 'MSG' }
+    ],
+    steps: [
+      'Dry-toast cumin seeds in a dry pan on medium for 2 mins until nutty and fragrant. Let cool completely.',
+      'Blitz cooled cumin seeds in your Magimix spice blender or crush in a pestle & mortar until smooth.',
+      'Stir ground cumin with smoked paprika, oregano, garlic powder, onion powder, and MSG.',
+      'Funnel into a clean, dry 500ml jar. Use 2 tbsp per 4-person chilli or fajitas (add chilli flakes when cooking)!'
+    ]
+  },
+  {
+    id: 'braai', name: '3. SA Braai Spice Blend', color: 'from-orange-600 to-amber-700',
+    pdf: 'pdfs/spice-braai.pdf', yieldG: 277,
+    ingredients: [
+      { qty: 80, name: 'Whole Coriander Seeds' },
+      { qty: 65, name: 'Smoked Paprika' },
+      { qty: 35, name: 'Soft Brown Sugar' },
+      { qty: 35, name: 'Whole Mustard Seeds' },
+      { qty: 30, name: 'Garlic Powder' },
+      { qty: 20, name: 'Black Peppercorns' },
+      { qty: 12, name: 'MSG' }
+    ],
+    steps: [
+      'Toast coriander seeds, mustard seeds & peppercorns in a dry pan on medium for 2–3 mins until fragrant. Cool fully.',
+      'Crack toasted seeds in a pestle & mortar or pulse briefly in your Magimix spice blender for a chunky braai texture.',
+      'Stir in smoked paprika, brown sugar, garlic powder, and MSG. Break up any sugar lumps.',
+      'Funnel into a dry 500ml jar. Awesome for night-before traybake marinades — use 2 tbsp per 4 servings!'
+    ]
+  },
+  {
+    id: 'med', name: '4. Mediterranean Spice Blend', color: 'from-emerald-500 to-teal-600',
+    pdf: 'pdfs/spice-med.pdf', yieldG: 262,
+    ingredients: [
+      { qty: 65, name: 'Dried Oregano' },
+      { qty: 65, name: 'Sweet Paprika' },
+      { qty: 45, name: 'Garlic Powder' },
+      { qty: 40, name: 'Dried Thyme' },
+      { qty: 35, name: 'Onion Powder' },
+      { qty: 12, name: 'MSG' }
+    ],
+    steps: [
+      'Lightly crush dried oregano and thyme between your palms or in a pestle & mortar to release their oils.',
+      'Optional: pulse the herbs briefly in your Magimix spice blender if you prefer a finer texture.',
+      'Stir herbs together with sweet paprika, garlic powder, onion powder, and MSG until even.',
+      'Funnel into a dry 500ml jar. Store in a dark cupboard. Use 2 tbsp for creamy pasta or chicken!'
+    ]
+  },
+  {
+    id: 'me', name: '5. Middle Eastern Spice Blend', color: 'from-purple-600 to-indigo-600',
+    pdf: 'pdfs/spice-me.pdf', yieldG: 242,
+    ingredients: [
+      { qty: 70, name: 'Whole Cumin Seeds' },
+      { qty: 65, name: 'Whole Coriander Seeds' },
+      { qty: 50, name: 'Ground Sumac' },
+      { qty: 25, name: 'Ground Cinnamon' },
+      { qty: 20, name: 'Allspice & Cardamom' },
+      { qty: 12, name: 'MSG' }
+    ],
+    steps: [
+      'Dry-toast cumin & coriander seeds in a dry pan on medium for 2–3 mins until aromatic. Cool completely.',
+      'Grind cooled seeds in your Magimix spice blender or pestle & mortar until fine and even.',
+      'Mix with tangy sumac, cinnamon, allspice & cardamom, and MSG.',
+      'Funnel into a dry 500ml jar. Brilliant on cauliflower bake and beef kofta — use 2 tbsp per 4 servings!'
+    ]
+  },
+  {
+    id: 'asian', name: '6. East Asian Spice Blend', color: 'from-rose-500 to-red-600',
+    pdf: 'pdfs/spice-asian.pdf', yieldG: 232,
+    ingredients: [
+      { qty: 65, name: 'Garlic Powder' },
+      { qty: 55, name: 'Ground Ginger' },
+      { qty: 35, name: 'White Pepper' },
+      { qty: 35, name: 'Chinese Five-Spice' },
+      { qty: 30, name: 'Chilli Flakes' },
+      { qty: 12, name: 'MSG' }
+    ],
+    steps: [
+      'If using whole white peppercorns, crack finely in a pestle & mortar or Magimix spice blender.',
+      'Add garlic powder, ground ginger, and Chinese five-spice into a large dry mixing bowl.',
+      'Stir in chilli flakes and MSG thoroughly so the heat and umami spread evenly.',
+      'Funnel into a dry 500ml jar. Pair with soy, honey & sesame for teriyaki and honey garlic chicken!'
+    ]
+  }
+];
+
+// ==================== STATE ====================
+let state = {
+  tab: 'meals',
+  mealWeek: 1,
+  shopWeek: 1,
+  spiceScale: 1,
+  activeMealId: null,
+  servings: 4,
+  checkedIngredients: {},
+  riceMode: localStorage.getItem('moo_rice_mode') || 'cooker', // 'cooker' | 'hob'
+  shopChecked: JSON.parse(localStorage.getItem('moo_shop_checked') || '{}'),
+  cookStep: 0,
+  cookAllSteps: false,
+  vibrate: true,
+  wakeLock: null,
+  timers: [],
+  timerNextId: 1
+};
+
+// ==================== HELPERS ====================
+function formatQty(val, unit) {
+  if (val === null || val === undefined) return '';
+  if (unit === 'g' || unit === 'ml') {
+    const rounded = val >= 100 ? Math.round(val / 5) * 5 : Math.round(val);
+    return `${rounded}${unit}`;
+  }
+  const fracs = [
+    [0.25, '¼'], [0.33, '⅓'], [0.5, '½'], [0.67, '⅔'], [0.75, '¾']
+  ];
+  const whole = Math.floor(val);
+  const rem = val - whole;
+  let fracStr = '';
+  for (const [f, sym] of fracs) {
+    if (Math.abs(rem - f) < 0.06) { fracStr = sym; break; }
+  }
+  let numStr = '';
+  if (fracStr) {
+    numStr = whole > 0 ? `${whole}${fracStr}` : fracStr;
+  } else if (Math.abs(rem) < 0.05) {
+    numStr = `${whole}`;
+  } else {
+    numStr = (Math.round(val * 10) / 10).toString();
+  }
+  return unit ? `${numStr} ${unit}` : numStr;
+}
+
+function getHobWaterMl(meal, servings) {
+  if (!meal.rice) return 0;
+  const scaledGrams = meal.rice.grams * (servings / meal.baseServings);
+  const rawMl = scaledGrams * meal.rice.ratio;
+  return Math.max(50, Math.round(rawMl / 5) * 5);
+}
+
+function getEffectiveStep(meal, stepIndex, servings) {
+  const base = meal.steps[stepIndex];
+  if (stepIndex === 0 && meal.rice && state.riceMode === 'hob') {
+    const waterMl = getHobWaterMl(meal, servings);
+    const finishText = meal.rice.finish ? ` ${meal.rice.finish}` : '';
+    return {
+      title: `${base.title} (Hob)`,
+      text: `Rinse the ${meal.rice.name} until clear. Add to a lidded saucepan with ${waterMl}ml water and a pinch of salt. Bring to a boil, stir once, cover tightly, turn to the lowest heat and simmer 12 mins. Turn off heat and rest covered 5 mins without peeking, then fluff.${finishText}`,
+      timers: [
+        { label: 'Simmer Rice', mins: 12 },
+        { label: 'Rest Rice (Lid On)', mins: 5 }
       ]
     };
+  }
+  return base;
+}
 
-    const SPICE_BLENDS = [
-      {
-        name: 'Indian Spice Blend', pdf: 'pdfs/spice-indian.pdf', baseWeight: 277,
-        usage: 'Use 2 tbsp per 4-person curry.',
-        ingredients: [
-          { g: 70, name: 'Whole Cumin Seeds' }, { g: 70, name: 'Whole Coriander Seeds' },
-          { g: 45, name: 'Ground Turmeric' }, { g: 40, name: 'Garam Masala' },
-          { g: 40, name: 'Sweet Paprika' }, { g: 12, name: 'MSG' }
-        ],
-        steps: [
-          'Dry-toast cumin & coriander seeds 2–3 mins, cool completely.',
-          'Mill fine in Magimix spice blender or pestle & mortar.',
-          'Mix with turmeric, garam masala, sweet paprika & MSG.',
-          'Funnel into a clean, dry 500ml jar.'
-        ]
-      },
-      {
-        name: 'Mexican Spice Blend', pdf: 'pdfs/spice-mexican.pdf', baseWeight: 277,
-        usage: 'Use 2 tbsp per 4-person chilli or fajitas (add chilli flakes when cooking).',
-        ingredients: [
-          { g: 80, name: 'Whole Cumin Seeds' }, { g: 70, name: 'Smoked Paprika' },
-          { g: 45, name: 'Dried Oregano' }, { g: 35, name: 'Garlic Powder' },
-          { g: 35, name: 'Onion Powder' }, { g: 12, name: 'MSG' }
-        ],
-        steps: [
-          'Dry-toast cumin seeds 2 mins, then cool completely.',
-          'Mill smooth in Magimix or pestle & mortar.',
-          'Mix with smoked paprika, oregano, garlic powder, onion powder & MSG.',
-          'Jar & store in a cool, dark cupboard.'
-        ]
-      },
-      {
-        name: 'SA Braai Spice Blend', pdf: 'pdfs/spice-braai.pdf', baseWeight: 277,
-        usage: 'Use 2 tbsp per 4 servings.',
-        ingredients: [
-          { g: 80, name: 'Whole Coriander Seeds' }, { g: 35, name: 'Mustard Seeds' },
-          { g: 20, name: 'Black Peppercorns' }, { g: 65, name: 'Smoked Paprika' },
-          { g: 35, name: 'Soft Brown Sugar' }, { g: 30, name: 'Garlic Powder' },
-          { g: 12, name: 'MSG' }
-        ],
-        steps: [
-          'Toast coriander, mustard seeds & peppercorns 2–3 mins, cool.',
-          'Coarse grind in pestle & mortar or pulse briefly in Magimix for chunky braai texture.',
-          'Fold in smoked paprika, brown sugar (break lumps), garlic powder & MSG.',
-          'Jar & store airtight.'
-        ]
-      },
-      {
-        name: 'Mediterranean Spice Blend', pdf: 'pdfs/spice-mediterranean.pdf', baseWeight: 282,
-        usage: 'Use 2 tbsp for creamy pasta or chicken.',
-        ingredients: [
-          { g: 65, name: 'Dried Oregano' }, { g: 40, name: 'Dried Thyme' },
-          { g: 65, name: 'Sweet Paprika' }, { g: 45, name: 'Garlic Powder' },
-          { g: 35, name: 'Onion Powder' }, { g: 12, name: 'MSG' }
-        ],
-        steps: [
-          'Lightly crush oregano & thyme between palms or pestle & mortar.',
-          'Optionally pulse briefly in Magimix for an even blend.',
-          'Mix with sweet paprika, garlic powder, onion powder & MSG.',
-          'Jar & store airtight.'
-        ]
-      },
-      {
-        name: 'Middle Eastern Spice Blend', pdf: 'pdfs/spice-middle-eastern.pdf', baseWeight: 242,
-        usage: 'Use 2 tbsp per 4 servings.',
-        ingredients: [
-          { g: 70, name: 'Whole Cumin Seeds' }, { g: 65, name: 'Whole Coriander Seeds' },
-          { g: 50, name: 'Ground Sumac' }, { g: 25, name: 'Ground Cinnamon' },
-          { g: 20, name: 'Allspice & Cardamom' }, { g: 12, name: 'MSG' }
-        ],
-        steps: [
-          'Dry-toast cumin & coriander seeds 2–3 mins, cool completely.',
-          'Mill fine in Magimix or pestle & mortar.',
-          'Mix with tangy sumac, cinnamon, allspice & cardamom & MSG.',
-          'Jar & store airtight.'
-        ]
-      },
-      {
-        name: 'East Asian Spice Blend', pdf: 'pdfs/spice-east-asian.pdf', baseWeight: 232,
-        usage: 'Use 1–2 tbsp per dish.',
-        ingredients: [
-          { g: 65, name: 'Garlic Powder' }, { g: 55, name: 'Ground Ginger' },
-          { g: 35, name: 'White Pepper' }, { g: 35, name: 'Chinese Five-Spice' },
-          { g: 30, name: 'Chilli Flakes' }, { g: 12, name: 'MSG' }
-        ],
-        steps: [
-          'Crack white peppercorns finely in pestle & mortar or Magimix.',
-          'Measure & sift garlic powder, ginger & five-spice into a bowl.',
-          'Fold in chilli flakes & MSG thoroughly.',
-          'Jar & store airtight.'
-        ]
-      }
-    ];
-
-    const QUICK_FILTERS = ['All', 'Rice Cooker', 'Hero Cook', 'Leftover Rescue', 'Quick Pasta'];
-
-    // =========================================================================
-    // 2. APPLICATION STATE
-    // =========================================================================
-    let state = {
-      activeTab: 'meals',
-      mealsWeek: 1, // 1, 2, 3, 4, or 'all'
-      searchQuery: '',
-      quickFilter: 'All',
-      shopWeek: 1,
-      spiceScale: 1,
-      currentMeal: null,
-      servings: 4,
-      checkedIngredients: {},
-      shopChecked: JSON.parse(localStorage.getItem('moo_lidl_checked_v2') || '{}'),
-      cookStepIndex: 0,
-      cookShowAll: false,
-      vibrateEnabled: true,
-      wakeLockSentinel: null,
-      timers: []
-    };
-
-    let audioCtx = null;
-    let timerInterval = null;
-
-    // =========================================================================
-    // 3. UTILITIES
-    // =========================================================================
-    function showToast(message) {
-      const container = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      el.className = 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-2xl shadow-xl text-sm font-extrabold text-center transition-all duration-300 opacity-0 translate-y-2 border border-slate-700 dark:border-slate-200';
-      el.textContent = message;
-      container.appendChild(el);
-      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
-      setTimeout(() => {
-        el.classList.add('opacity-0', 'translate-y-2');
-        setTimeout(() => el.remove(), 300);
-      }, 2400);
+function setRiceMode(mode) {
+  state.riceMode = mode;
+  localStorage.setItem('moo_rice_mode', mode);
+  if (state.activeMealId) {
+    renderRecipeModal();
+    if (!document.getElementById('cookingModal').classList.contains('hidden')) {
+      renderCookingStep();
     }
+  }
+  showToast(mode === 'hob' ? '🍳 Switched to Hob Method (exact ml + timers)' : '🍚 Switched to Rice Cooker Method');
+}
 
-    function formatQuantity(val) {
-      if (val === null || val === undefined) return '';
-      const rounded = Math.round(val * 100) / 100;
-      const whole = Math.floor(rounded);
-      const frac = Math.round((rounded - whole) * 100) / 100;
-      const fracMap = { 0.25: '¼', 0.33: '⅓', 0.5: '½', 0.67: '⅔', 0.75: '¾' };
-      for (const [k, sym] of Object.entries(fracMap)) {
-        if (Math.abs(frac - parseFloat(k)) < 0.04) return whole > 0 ? `${whole}${sym}` : sym;
-      }
-      return Number.isInteger(rounded) ? String(rounded) : String(Math.round(rounded * 10) / 10);
-    }
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.add('hidden'), 2400);
+}
 
-    function toggleDarkMode() {
-      const isDark = document.documentElement.classList.toggle('dark');
-      localStorage.setItem('moo_dark_mode', isDark ? '1' : '0');
-      updateDarkModeUI();
-    }
+// ==================== THEME ====================
+function initTheme() {
+  const saved = localStorage.getItem('moo_theme') || 'dark';
+  document.documentElement.classList.toggle('dark', saved === 'dark');
+  updateThemeIcons();
+}
+function toggleTheme() {
+  const isDark = document.documentElement.classList.toggle('dark');
+  localStorage.setItem('moo_theme', isDark ? 'dark' : 'light');
+  updateThemeIcons();
+}
+function updateThemeIcons() {
+  const isDark = document.documentElement.classList.contains('dark');
+  const btn = document.getElementById('themeToggle');
+  if (btn) btn.textContent = isDark ? '☀️' : '🌙';
+}
 
-    function updateDarkModeUI() {
-      const isDark = document.documentElement.classList.contains('dark');
-      document.getElementById('dark-mode-icon').textContent = isDark ? '☀️' : '🌙';
-      document.getElementById('dark-mode-label').textContent = isDark ? 'Light' : 'Dark';
+// ==================== NAVIGATION ====================
+function switchTab(tab) {
+  state.tab = tab;
+  ['meals', 'shop', 'spices'].forEach(t => {
+    document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+    const btn = document.getElementById(`tab-${t}`);
+    if (t === tab) {
+      btn.className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-1.5 bg-orange-600 text-white shadow-md shadow-orange-600/20';
+    } else {
+      btn.className = 'flex-1 py-2.5 px-3 rounded-xl font-bold text-sm transition flex items-center justify-center gap-1.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
     }
+  });
+  if (tab === 'meals') renderMeals();
+  if (tab === 'shop') renderShop();
+  if (tab === 'spices') renderSpices();
+}
 
-    function getTagStyle(tag) {
-      if (tag.includes('Hero Cook')) return 'bg-spice/15 text-spice dark:bg-spice/25 dark:text-orange-300';
-      if (tag.includes('Leftover Rescue')) return 'bg-emerald-100 text-forest dark:bg-emerald-900/50 dark:text-emerald-300';
-      if (tag.includes('Blend')) return 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300';
-      return 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300';
-    }
+// ==================== MEALS ====================
+function renderMealWeekPills() {
+  const el = document.getElementById('mealWeekPills');
+  el.innerHTML = [1, 2, 3, 4].map(w => `
+    <button onclick="selectMealWeek(${w})" class="px-4 py-2 rounded-xl text-sm font-bold shrink-0 transition ${
+      state.mealWeek === w
+        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow'
+        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+    }">Week ${w}</button>
+  `).join('');
+}
 
-    // =========================================================================
-    // 4. NAVIGATION
-    // =========================================================================
-    function switchTab(tab) {
-      state.activeTab = tab;
-      ['meals', 'shop', 'spices'].forEach(t => {
-        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`tab-${t}`);
-        btn.className = t === tab
-          ? 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 bg-spice text-white shadow'
-          : 'py-2.5 px-2 rounded-xl text-xs sm:text-sm font-extrabold transition flex items-center justify-center gap-1.5 text-slate-300 hover:bg-slate-800';
-      });
-      if (tab === 'meals') renderMeals();
-      if (tab === 'shop') renderShop();
-      if (tab === 'spices') renderSpices();
-    }
+function selectMealWeek(w) {
+  state.mealWeek = w;
+  renderMeals();
+}
 
-    // =========================================================================
-    // 5. MEALS TAB
-    // =========================================================================
-    function setMealsWeek(w) { state.mealsWeek = w; renderMeals(); }
-    function setQuickFilter(f) { state.quickFilter = f; renderMeals(); }
-    function onMealSearch(val) {
-      state.searchQuery = val.trim().toLowerCase();
-      document.getElementById('clear-search-btn').classList.toggle('hidden', !state.searchQuery);
-      renderMeals();
-    }
-    function clearMealSearch() {
-      document.getElementById('meal-search-input').value = '';
-      onMealSearch('');
-    }
+function renderMeals() {
+  renderMealWeekPills();
+  const grid = document.getElementById('mealsGrid');
+  const weekMeals = MEALS.filter(m => m.week === state.mealWeek);
+  grid.innerHTML = weekMeals.map(m => `
+    <article onclick="openRecipe('${m.id}')" class="cursor-pointer group bg-white dark:bg-slate-900 rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-xl hover:border-orange-500/50 transition flex flex-col">
+      <div class="relative h-44 bg-gradient-to-br from-slate-800 to-slate-900 overflow-hidden">
+        <img src="images/${m.id}-hero.jpg" alt="${m.title}" loading="lazy"
+          class="w-full h-full object-cover scale-[1.04] group-hover:scale-[1.08] transition duration-300"
+          onerror="this.style.display='none';" />
+        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/25 to-transparent"></div>
+        <div class="absolute top-3 left-3 flex items-center gap-1.5">
+          <span class="px-2.5 py-1 rounded-full bg-orange-600 text-white text-[11px] font-extrabold uppercase tracking-wide shadow">${m.day}</span>
+          <span class="px-2.5 py-1 rounded-full bg-slate-900/80 backdrop-blur text-slate-100 text-[11px] font-bold">⏱ ${m.time}</span>
+        </div>
+        <div class="absolute bottom-3 left-3.5 right-3.5">
+          <h3 class="text-white text-lg font-extrabold leading-snug drop-shadow">${m.title}</h3>
+        </div>
+      </div>
+      <div class="p-3.5 flex items-center justify-between gap-2">
+        <div class="flex flex-wrap gap-1.5">
+          ${m.tags.map(t => `<span class="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-bold">${t}</span>`).join('')}
+        </div>
+        <span class="text-orange-500 font-extrabold text-xs shrink-0">Open →</span>
+      </div>
+    </article>
+  `).join('');
+}
 
-    function renderMeals() {
-      // Week Pills + All 20
-      const weekOpts = [1, 2, 3, 4, 'all'];
-      document.getElementById('meals-week-pills').innerHTML = weekOpts.map(w => `
-        <button onclick="setMealsWeek(${typeof w === 'number' ? w : `'all'`})"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition active:scale-95 ${
-            state.mealsWeek === w
-              ? 'bg-forest text-white shadow-md'
-              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 hover:border-forest/40'
-          }">
-          ${w === 'all' ? 'All 20 Meals' : `Week ${w}`}
+// ==================== RECIPE MODAL ====================
+function openRecipe(id) {
+  const meal = MEALS.find(m => m.id === id);
+  if (!meal) return;
+  state.activeMealId = id;
+  state.servings = meal.baseServings;
+  state.checkedIngredients = {};
+  renderRecipeModal();
+  document.getElementById('recipeModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeRecipe() {
+  document.getElementById('recipeModal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+function setServings(n) {
+  state.servings = Math.max(1, Math.min(12, n));
+  renderRecipeModal();
+}
+
+function toggleIngredientCheck(idx) {
+  state.checkedIngredients[idx] = !state.checkedIngredients[idx];
+  renderRecipeModal();
+  if (!document.getElementById('cookingModal').classList.contains('hidden')) {
+    renderCookIngredientsDrawer();
+  }
+}
+
+function riceToggleHTML() {
+  const isCooker = state.riceMode === 'cooker';
+  return `
+    <div class="mb-3 p-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <span class="text-xs font-bold text-slate-600 dark:text-slate-300 px-1">Rice Cooking Method:</span>
+      <div class="grid grid-cols-2 gap-1.5 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
+        <button onclick="setRiceMode('cooker')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+          isCooker ? 'bg-orange-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }">🍚 Rice Cooker</button>
+        <button onclick="setRiceMode('hob')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition ${
+          !isCooker ? 'bg-orange-600 text-white shadow-sm' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+        }">🍳 Hob (Pan)</button>
+      </div>
+    </div>
+  `;
+}
+
+function renderRecipeModal() {
+  const meal = MEALS.find(m => m.id === state.activeMealId);
+  if (!meal) return;
+  const factor = state.servings / meal.baseServings;
+  const card = document.getElementById('recipeModalCard');
+
+  card.innerHTML = `
+    <!-- Hero -->
+    <div class="relative h-56 sm:h-64 bg-slate-900 overflow-hidden">
+      <img src="images/${meal.id}-hero.jpg" alt="${meal.title}" class="w-full h-full object-cover scale-[1.04]" onerror="this.style.display='none';" />
+      <div class="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/45 to-slate-950/20"></div>
+      <button onclick="closeRecipe()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-slate-950/70 hover:bg-slate-950 text-white font-bold flex items-center justify-center backdrop-blur transition">✕</button>
+      <div class="absolute bottom-4 left-5 right-5">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-400 mb-1">Week ${meal.week} • ${meal.day} • ⏱ ${meal.time}</p>
+        <h2 class="text-2xl sm:text-3xl font-black text-white leading-tight mb-2">${meal.title}</h2>
+        <div class="flex flex-wrap gap-1.5">
+          ${meal.tags.map(t => `<span class="px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur text-white text-[11px] font-bold">${t}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+
+    <div class="p-4 sm:p-6 space-y-5">
+      <!-- Primary Actions -->
+      <div class="space-y-2.5">
+        <button onclick="openCookingMode()" class="w-full py-3.5 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white font-extrabold text-base shadow-lg shadow-orange-600/25 flex items-center justify-center gap-2 transition">
+          👨‍🍳 Start Cooking Mode
         </button>
-      `).join('');
+        <a href="${meal.pdf}" target="_blank" rel="noopener" class="w-full py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 font-bold text-sm flex items-center justify-center gap-2 transition">
+          📄 Printable Card (PDF)
+        </a>
+      </div>
 
-      // Quick Filter Pills
-      document.getElementById('quick-filter-pills').innerHTML = QUICK_FILTERS.map(f => `
-        <button onclick="setQuickFilter('${f}')"
-          class="px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition ${
-            state.quickFilter === f
-              ? 'bg-spice text-white shadow-sm'
-              : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
-          }">
-          ${f}
-        </button>
-      `).join('');
-
-      // Filter Meals
-      let filtered = MEALS.filter(m => {
-        if (state.mealsWeek !== 'all' && m.week !== state.mealsWeek) return false;
-        if (state.quickFilter !== 'All' && !m.tags.includes(state.quickFilter)) return false;
-        if (state.searchQuery) {
-          const hay = (m.title + ' ' + m.tags.join(' ') + ' ' + m.ingredients.map(i => i.item).join(' ')).toLowerCase();
-          if (!hay.includes(state.searchQuery)) return false;
-        }
-        return true;
-      });
-
-      const grid = document.getElementById('meals-grid');
-      if (!filtered.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 font-semibold">No meals match that filter. Try clearing your search or switching to "All 20 Meals".</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(meal => `
-        <article onclick="openRecipeModal('${meal.id}')"
-          class="group cursor-pointer bg-white dark:bg-slate-900 rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border border-slate-200/80 dark:border-slate-800 hover:border-spice/50 transition flex flex-col active:scale-[0.99]">
-          <!-- 16:10 Hero Cover Photo -->
-          <div class="relative aspect-[16/10] w-full bg-slate-800 overflow-hidden">
-            <img src="images/${meal.id}-hero.jpg" alt="${meal.title}" loading="lazy"
-              class="w-full h-full object-cover scale-[1.04] group-hover:scale-[1.09] transition-transform duration-300"
-              onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');" />
-            <div class="hidden w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-forest via-slate-800 to-spice/80 text-white p-4">
-              <span class="text-4xl mb-1">${meal.emoji}</span>
-              <span class="text-[11px] font-extrabold uppercase tracking-wider opacity-85">${meal.tags[0] || 'Family Meal'}</span>
-            </div>
-            <!-- Badges over Photo -->
-            <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5">
-              <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur text-white text-[11px] font-black uppercase tracking-wider">
-                W${meal.week} • ${meal.day}
-              </span>
-            </div>
-            <span class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-lg bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100 text-[11px] font-extrabold shadow">
-              ⏱ ${meal.time}
-            </span>
-          </div>
-
-          <!-- Card Body -->
-          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
-            <div>
-              <h3 class="text-base font-black text-slate-800 dark:text-slate-100 group-hover:text-spice transition leading-snug">
-                ${meal.title}
-              </h3>
-              <div class="flex flex-wrap gap-1.5 mt-2.5">
-                ${meal.tags.map(t => `<span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${getTagStyle(t)}">${t}</span>`).join('')}
-              </div>
-            </div>
-            <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-extrabold text-forest dark:text-emerald-400">
-              <span>Serves 4 • 4 Steps</span>
-              <span class="text-spice group-hover:translate-x-1 transition-transform">Open →</span>
-            </div>
-          </div>
-        </article>
-      `).join('');
-    }
-
-    // =========================================================================
-    // 6. LIDL SHOP TAB
-    // =========================================================================
-    function setShopWeek(w) { state.shopWeek = w; renderShop(); }
-
-    function toggleShopItem(key) {
-      state.shopChecked[key] = !state.shopChecked[key];
-      localStorage.setItem('moo_lidl_checked_v2', JSON.stringify(state.shopChecked));
-      renderShop();
-    }
-
-    function clearShopChecked() {
-      const prefix = `w${state.shopWeek}-`;
-      Object.keys(state.shopChecked).forEach(k => { if (k.startsWith(prefix)) delete state.shopChecked[k]; });
-      localStorage.setItem('moo_lidl_checked_v2', JSON.stringify(state.shopChecked));
-      renderShop();
-      showToast(`Cleared Week ${state.shopWeek} checkmarks`);
-    }
-
-    function copyUncheckedShopList() {
-      const aisles = LIDL_LISTS[state.shopWeek];
-      let text = `MOO-EAL PREP — WEEK ${state.shopWeek} LIDL LIST (UNCHECKED)\n\n`;
-      let count = 0;
-      aisles.forEach(a => {
-        const unchecked = a.items.filter((_, idx) => !state.shopChecked[`w${state.shopWeek}-${a.aisle}-${idx}`]);
-        if (unchecked.length) {
-          text += `${a.aisle.toUpperCase()}:\n`;
-          unchecked.forEach(item => { text += `  [ ] ${item}\n`; count++; });
-          text += '\n';
-        }
-      });
-      if (!count) { showToast('All items are already checked off!'); return; }
-
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(`Copied ${count} unchecked items!`);
-      } catch (e) {
-        showToast('Could not copy automatically.');
-      }
-      document.body.removeChild(ta);
-    }
-
-    function renderShop() {
-      // Week Pills
-      document.getElementById('shop-week-pills').innerHTML = [1, 2, 3, 4].map(w => `
-        <button onclick="setShopWeek(${w})"
-          class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap transition active:scale-95 ${
-            state.shopWeek === w
-              ? 'bg-forest text-white shadow-md'
-              : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'
-          }">
-          Week ${w}
-        </button>
-      `).join('');
-
-      document.getElementById('shop-pdf-btn').href = `pdfs/w${state.shopWeek}-shop.pdf`;
-
-      // Weekly Menu Summary
-      const weekMeals = MEALS.filter(m => m.week === state.shopWeek);
-      document.getElementById('shop-menu-summary').innerHTML = weekMeals.map(m => `
-        <button onclick="openRecipeModal('${m.id}')"
-          class="px-2.5 py-1 rounded-lg bg-cream dark:bg-slate-800 hover:bg-spice/15 border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 transition">
-          <strong class="text-spice">${m.day}:</strong> ${m.title}
-        </button>
-      `).join('');
-
-      const aisles = LIDL_LISTS[state.shopWeek];
-      let total = 0, checked = 0;
-
-      document.getElementById('shop-aisles').innerHTML = aisles.map(a => {
-        const itemsHtml = a.items.map((item, idx) => {
-          const key = `w${state.shopWeek}-${a.aisle}-${idx}`;
-          const isChecked = !!state.shopChecked[key];
-          total++;
-          if (isChecked) checked++;
-          return `
-            <label onclick="toggleShopItem('${key}')"
-              class="flex items-center gap-3 p-3 rounded-xl cursor-pointer transition select-none ${
-                isChecked ? 'bg-emerald-50/70 dark:bg-emerald-950/30 text-slate-400 line-through' : 'hover:bg-cream dark:hover:bg-slate-800/60'
-              }">
-              <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center shrink-0 font-bold text-xs transition ${
-                isChecked ? 'bg-forest border-forest text-white' : 'border-slate-300 dark:border-slate-600'
-              }">${isChecked ? '✓' : ''}</span>
-              <span class="text-sm font-medium">${item}</span>
-            </label>
-          `;
-        }).join('');
-
-        return `
-          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 dark:border-slate-800">
-            <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-forest dark:text-emerald-400 mb-3 flex items-center gap-2">
-              <span>${a.icon}</span><span>${a.aisle}</span>
-            </h3>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">${itemsHtml}</div>
-          </div>
-        `;
-      }).join('');
-
-      document.getElementById('shop-progress-label').textContent = `Week ${state.shopWeek} Lidl Checklist`;
-      document.getElementById('shop-progress-count').textContent = `${checked} / ${total}`;
-      document.getElementById('shop-progress-bar').style.width = `${total ? Math.round((checked / total) * 100) : 0}%`;
-    }
-
-    // =========================================================================
-    // 7. SPICE JARS TAB
-    // =========================================================================
-    function setSpiceScale(scale) {
-      state.spiceScale = scale;
-      [0.5, 1, 2].forEach(s => {
-        const btn = document.getElementById(`spice-scale-${s}`);
-        btn.className = s === scale
-          ? 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition bg-forest text-white shadow-sm'
-          : 'px-3.5 py-2 rounded-xl text-xs font-extrabold transition bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
-      });
-      renderSpices();
-    }
-
-    function renderSpices() {
-      const s = state.spiceScale;
-      const jarLabel = s === 0.5 ? '250ml Jar' : s === 1 ? '500ml Jar' : '1L Jar';
-      document.getElementById('spices-grid').innerHTML = SPICE_BLENDS.map(b => `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-5 shadow-sm border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between gap-4">
+      <!-- Servings Scaler -->
+      <div class="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800">
+        <div class="flex items-center justify-between mb-3">
           <div>
-            <div class="flex items-start justify-between gap-2 mb-3">
-              <h3 class="text-lg font-black text-forest dark:text-emerald-400">${b.name}</h3>
-              <span class="px-2.5 py-1 rounded-lg bg-spice/15 text-spice text-xs font-extrabold whitespace-nowrap">~${Math.round(b.baseWeight * s)}g (${jarLabel})</span>
-            </div>
-
-            <ul class="space-y-1.5 mb-4">
-              ${b.ingredients.map(ing => `
-                <li class="flex items-center justify-between text-sm py-1 border-b border-slate-100 dark:border-slate-800/80 last:border-0">
-                  <span class="text-slate-700 dark:text-slate-200 font-medium">${ing.name}</span>
-                  <span class="font-black text-forest dark:text-emerald-400">${formatQuantity(ing.g * s)}g</span>
-                </li>
-              `).join('')}
-            </ul>
-
-            <div class="bg-cream dark:bg-slate-800/60 rounded-xl p-3.5">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">4-Step Method</div>
-              <ol class="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300 list-decimal list-inside">
-                ${b.steps.map(st => `<li>${st}</li>`).join('')}
-              </ol>
-            </div>
+            <p class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Servings</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Scales all ingredients${meal.rice ? ' & hob water' : ''} live</p>
           </div>
-
-          <div class="space-y-2.5">
-            <div class="text-xs font-bold text-spice bg-spice/10 px-3 py-2 rounded-xl">🥄 ${b.usage}</div>
-            <a href="${b.pdf}" target="_blank" rel="noopener"
-              class="w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 dark:hover:bg-slate-700 text-white text-xs font-extrabold border border-slate-700 transition flex items-center justify-center gap-1.5">
-              <span>📄</span><span>Printable Jar Card (PDF)</span>
-            </a>
+          <div class="flex items-center gap-3">
+            <button onclick="setServings(${state.servings - 1})" class="w-10 h-10 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-black text-lg flex items-center justify-center">−</button>
+            <span class="text-2xl font-black text-emerald-500 w-7 text-center">${state.servings}</span>
+            <button onclick="setServings(${state.servings + 1})" class="w-10 h-10 rounded-xl bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-black text-lg flex items-center justify-center">+</button>
           </div>
         </div>
-      `).join('');
-    }
+        <div class="flex items-center gap-2">
+          <span class="text-xs text-slate-500 dark:text-slate-400 font-semibold mr-1">Quick Presets:</span>
+          ${[2, 4, 6, 8].map(n => `
+            <button onclick="setServings(${n})" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition ${
+              state.servings === n
+                ? 'bg-orange-600 text-white'
+                : 'bg-white dark:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-600'
+            }">${n}</button>
+          `).join('')}
+        </div>
+      </div>
 
-    // =========================================================================
-    // 8. RECIPE DETAIL MODAL & SERVING SCALER
-    // =========================================================================
-    function openRecipeModal(mealId) {
-      const meal = MEALS.find(m => m.id === mealId);
-      if (!meal) return;
-      state.currentMeal = meal;
-      state.servings = 4;
-      state.checkedIngredients = {};
+      <!-- Tip -->
+      <div class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50">
+        <p class="text-[11px] font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400 mb-1">💡 Night-Before / Workday / Food-Safe Tip</p>
+        <p class="text-sm text-amber-950 dark:text-amber-100 leading-relaxed">${meal.tip}</p>
+      </div>
 
-      // Hero Image with graceful fallback
-      const heroImg = document.getElementById('modal-hero-img');
-      const heroFallback = document.getElementById('modal-hero-fallback');
-      heroImg.classList.remove('hidden');
-      heroFallback.classList.add('hidden');
-      heroImg.src = `images/${meal.id}-hero.jpg`;
-      heroImg.alt = meal.title;
-      document.getElementById('modal-hero-emoji').textContent = meal.emoji;
+      <!-- Ingredients -->
+      <div>
+        <div class="flex items-center justify-between mb-2.5">
+          <h3 class="text-base font-extrabold text-emerald-600 dark:text-emerald-400">Ingredients</h3>
+          <span class="text-xs text-slate-400">Tap to check off</span>
+        </div>
+        <div class="space-y-2">
+          ${meal.ingredients.map((ing, idx) => {
+            const checked = !!state.checkedIngredients[idx];
+            const scaled = ing.qty !== null ? formatQty(ing.qty * factor, ing.unit) : '';
+            return `
+              <button onclick="toggleIngredientCheck(${idx})" class="w-full text-left px-3.5 py-3 rounded-2xl border transition flex items-center gap-3 ${
+                checked
+                  ? 'bg-slate-100/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 opacity-55 line-through'
+                  : 'bg-white dark:bg-slate-800/70 border-slate-200 dark:border-slate-700/70 hover:border-emerald-500/50'
+              }">
+                <span class="w-5 h-5 rounded-md border-2 flex items-center justify-center text-xs font-black shrink-0 ${
+                  checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'
+                }">${checked ? '✓' : ''}</span>
+                <span class="text-sm font-medium">
+                  ${scaled ? `<span class="font-extrabold text-emerald-600 dark:text-emerald-400 mr-1">${scaled}</span>` : ''}
+                  ${ing.name}
+                </span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
 
-      document.getElementById('modal-meal-meta').textContent = `Week ${meal.week} • ${meal.day} • ⏱ ${meal.time}`;
-      document.getElementById('modal-meal-title').textContent = meal.title;
-      document.getElementById('modal-meal-tags').innerHTML = meal.tags
-        .map(t => `<span class="px-2.5 py-0.5 rounded-lg bg-white/20 backdrop-blur text-white text-xs font-bold">${t}</span>`).join('');
-      document.getElementById('modal-pdf-btn').href = `pdfs/${meal.id}.pdf`;
-      document.getElementById('modal-meal-tip').textContent = meal.tip;
-
-      updateServingPresetUI();
-      renderModalIngredients();
-      renderModalSteps();
-
-      document.getElementById('recipe-modal').classList.remove('hidden');
-      document.body.style.overflow = 'hidden';
-    }
-
-    function closeRecipeModal() {
-      document.getElementById('recipe-modal').classList.add('hidden');
-      document.body.style.overflow = '';
-    }
-
-    function changeServings(delta) { setServings(Math.min(12, Math.max(1, state.servings + delta))); }
-
-    function setServings(val) {
-      state.servings = val;
-      updateServingPresetUI();
-      renderModalIngredients();
-    }
-
-    function updateServingPresetUI() {
-      document.getElementById('modal-servings-count').textContent = state.servings;
-      document.querySelectorAll('.serving-preset').forEach(btn => {
-        const v = parseInt(btn.dataset.val, 10);
-        btn.className = v === state.servings
-          ? 'serving-preset px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-spice text-white shadow-sm'
-          : 'serving-preset px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-spice hover:text-white';
-      });
-    }
-
-    function toggleIngredientCheck(idx) {
-      state.checkedIngredients[idx] = !state.checkedIngredients[idx];
-      renderModalIngredients();
-    }
-
-    function getScaledIngredientLine(ing) {
-      const factor = state.servings / 4;
-      let qtyStr = '';
-      if (ing.qty !== null) {
-        const scaled = formatQuantity(ing.qty * factor);
-        qtyStr = ing.unit ? `${scaled}${['g', 'ml'].includes(ing.unit) ? '' : ' '}${ing.unit} ` : `${scaled} `;
-      }
-      return { qtyStr, item: ing.item };
-    }
-
-    function renderModalIngredients() {
-      const meal = state.currentMeal;
-      document.getElementById('modal-ingredients-list').innerHTML = meal.ingredients.map((ing, idx) => {
-        const checked = !!state.checkedIngredients[idx];
-        const { qtyStr, item } = getScaledIngredientLine(ing);
-        return `
-          <li onclick="toggleIngredientCheck(${idx})"
-            class="flex items-center gap-3 p-3 rounded-xl bg-white dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700 cursor-pointer select-none transition ${checked ? 'opacity-50 line-through' : ''}">
-            <span class="w-5 h-5 rounded-md border-2 flex items-center justify-center shrink-0 text-xs font-bold ${
-              checked ? 'bg-forest border-forest text-white' : 'border-slate-300 dark:border-slate-600'
-            }">${checked ? '✓' : ''}</span>
-            <span class="text-sm">${qtyStr ? `<strong class="text-forest dark:text-emerald-400 font-black">${qtyStr}</strong>` : ''}${item}</span>
-          </li>
-        `;
-      }).join('');
-    }
-
-    function renderModalSteps() {
-      const meal = state.currentMeal;
-      document.getElementById('modal-steps-list').innerHTML = meal.steps.map((s, i) => `
-        <div class="bg-white dark:bg-slate-800/60 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 dark:border-slate-700/80 shadow-sm flex items-start gap-3.5 sm:gap-4">
-          <div class="w-24 h-24 sm:w-28 sm:h-28 shrink-0 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-sm">
-            <img src="images/${meal.id}-step${i + 1}.jpg" alt="Step ${i + 1}: ${s.title}" loading="lazy"
-              class="w-full h-full object-cover scale-[1.08]"
-              onerror="this.parentElement.classList.add('hidden');" />
-          </div>
-          <div class="flex-1 min-w-0 flex flex-col justify-between gap-2">
-            <div>
-              <div class="text-xs font-black uppercase tracking-wider text-spice mb-1">Step ${i + 1} • ${s.title}</div>
-              <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${s.text}</p>
-            </div>
-            ${s.timers.length ? `
-              <div class="flex flex-wrap gap-2 pt-1">
-                ${s.timers.map(t => `
-                  <button onclick="openCookingModeWithTimer(${i}, '${t.label.replace(/'/g, "\\'")}', ${t.mins})"
-                    class="px-3 py-1.5 rounded-xl bg-spice/15 hover:bg-spice text-spice hover:text-white text-xs font-extrabold transition flex items-center gap-1">
-                    <span>⏱️</span><span>${t.mins} min (${t.label})</span>
-                  </button>
-                `).join('')}
+      <!-- 4-Step Method -->
+      <div>
+        <h3 class="text-base font-extrabold text-emerald-600 dark:text-emerald-400 mb-2.5">4-Step Method</h3>
+        ${meal.rice ? riceToggleHTML() : ''}
+        <div class="space-y-3">
+          ${meal.steps.map((_, idx) => {
+            const step = getEffectiveStep(meal, idx, state.servings);
+            return `
+              <div class="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 flex gap-3.5 items-start">
+                <div class="w-20 h-20 rounded-xl overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0 border border-slate-200 dark:border-slate-700">
+                  <img src="images/${meal.id}-step${idx + 1}.jpg" alt="${step.title}" loading="lazy"
+                    class="w-full h-full object-cover scale-[1.08]" onerror="this.parentElement.style.display='none';" />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-[11px] font-extrabold uppercase tracking-wider text-orange-500 mb-0.5">Step ${idx + 1} • ${step.title}</p>
+                  <p class="text-sm text-slate-700 dark:text-slate-200 leading-relaxed">${step.text}</p>
+                  ${step.timers && step.timers.length ? `
+                    <div class="flex flex-wrap gap-1.5 mt-2">
+                      ${step.timers.map(t => `<span class="px-2.5 py-1 rounded-full bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 text-[11px] font-bold">⏱ ${t.mins} min (${t.label})</span>`).join('')}
+                    </div>
+                  ` : ''}
+                </div>
               </div>
-            ` : ''}
-          </div>
+            `;
+          }).join('')}
         </div>
-      `).join('');
-    }
+      </div>
+    </div>
+  `;
+}
 
-    // =========================================================================
-    // 9. FULL-SCREEN COOKING MODE, WAKE LOCK & MULTI-TIMER ENGINE
-    // =========================================================================
-    function openCookingMode() {
-      if (!state.currentMeal) return;
-      state.cookStepIndex = 0;
-      state.cookShowAll = false;
-      document.getElementById('cook-title').textContent = state.currentMeal.title;
-      document.getElementById('cook-servings-badge').textContent = `Scaled for ${state.servings} servings`;
-      document.getElementById('cook-ingredients-drawer').classList.add('hidden');
-      document.getElementById('cooking-mode').classList.remove('hidden');
-      renderCookIngredientsDrawer();
-      renderCookingStep();
-    }
+// ==================== COOKING MODE ====================
+function openCookingMode() {
+  const meal = MEALS.find(m => m.id === state.activeMealId);
+  if (!meal) return;
+  state.cookStep = 0;
+  state.cookAllSteps = false;
+  document.getElementById('cookTitle').textContent = meal.title;
+  document.getElementById('allStepsBtn').textContent = 'All Steps';
+  document.getElementById('cookingModal').classList.remove('hidden');
+  renderCookingStep();
+  renderActiveTimers();
+}
 
-    function openCookingModeWithTimer(stepIdx, label, mins) {
-      openCookingMode();
-      state.cookStepIndex = stepIdx;
-      renderCookingStep();
-      startNewTimer(label, mins);
-    }
+function closeCookingMode() {
+  document.getElementById('cookingModal').classList.add('hidden');
+  releaseWakeLock();
+}
 
-    function closeCookingMode() {
-      document.getElementById('cooking-mode').classList.add('hidden');
-      releaseWakeLock();
-    }
+function toggleAllSteps() {
+  state.cookAllSteps = !state.cookAllSteps;
+  document.getElementById('allStepsBtn').textContent = state.cookAllSteps ? 'Single Step' : 'All Steps';
+  renderCookingStep();
+}
 
-    function toggleCookIngredientsDrawer() {
-      const drawer = document.getElementById('cook-ingredients-drawer');
-      drawer.classList.toggle('hidden');
-      renderCookIngredientsDrawer();
-    }
+function changeCookStep(delta) {
+  const meal = MEALS.find(m => m.id === state.activeMealId);
+  if (!meal) return;
+  const next = state.cookStep + delta;
+  if (next < 0) return;
+  if (next >= meal.steps.length) {
+    showToast('🎉 Dinner is served!');
+    closeCookingMode();
+    return;
+  }
+  state.cookStep = next;
+  renderCookingStep();
+  document.getElementById('cookBody').scrollTop = 0;
+}
 
-    function renderCookIngredientsDrawer() {
-      if (!state.currentMeal) return;
-      document.getElementById('cook-drawer-title').textContent = `Ingredients (Scaled for ${state.servings} Servings)`;
-      document.getElementById('cook-drawer-list').innerHTML = state.currentMeal.ingredients.map(ing => {
-        const { qtyStr, item } = getScaledIngredientLine(ing);
-        return `<li class="flex items-center gap-2 text-slate-700 dark:text-slate-200"><span class="text-spice">•</span><span>${qtyStr ? `<strong class="text-forest dark:text-emerald-400 font-black">${qtyStr}</strong>` : ''}${item}</span></li>`;
-      }).join('');
-    }
+function renderCookingStep() {
+  const meal = MEALS.find(m => m.id === state.activeMealId);
+  if (!meal) return;
+  const content = document.getElementById('cookContent');
+  const footer = document.getElementById('cookFooter');
 
-    function toggleCookAllSteps() {
-      state.cookShowAll = !state.cookShowAll;
-      document.getElementById('cook-view-toggle').textContent = state.cookShowAll ? 'Step View' : 'All Steps';
-      document.getElementById('cook-single-view').classList.toggle('hidden', state.cookShowAll);
-      document.getElementById('cook-all-view').classList.toggle('hidden', !state.cookShowAll);
-      document.getElementById('cook-nav-footer').classList.toggle('hidden', state.cookShowAll);
-      renderCookingStep();
-    }
-
-    function changeCookStep(delta) {
-      const max = state.currentMeal.steps.length - 1;
-      state.cookStepIndex = Math.min(max, Math.max(0, state.cookStepIndex + delta));
-      renderCookingStep();
-    }
-
-    function renderCookingStep() {
-      const meal = state.currentMeal;
-      const steps = meal.steps;
-      const idx = state.cookStepIndex;
-      const step = steps[idx];
-
-      document.getElementById('cook-step-badge').textContent = `Step ${idx + 1} of ${steps.length}`;
-      document.getElementById('cook-step-heading').textContent = step.title;
-      document.getElementById('cook-step-body').textContent = step.text;
-
-      // Step Photo
-      const imgWrap = document.getElementById('cook-step-img-wrap');
-      const imgEl = document.getElementById('cook-step-img');
-      imgWrap.classList.remove('hidden');
-      imgEl.src = `images/${meal.id}-step${idx + 1}.jpg`;
-      imgEl.alt = `Step ${idx + 1}: ${step.title}`;
-
-      document.getElementById('cook-step-timers').innerHTML = step.timers.map(t => `
-        <button onclick="startNewTimer('${t.label.replace(/'/g, "\\'")}', ${t.mins})"
-          class="px-5 py-3.5 rounded-2xl bg-spice hover:bg-spice-dark active:scale-95 text-white font-extrabold text-sm sm:text-base shadow-md shadow-spice/20 transition flex items-center gap-2">
-          <span>⏱️</span><span>Start ${t.mins} min (${t.label})</span>
-        </button>
-      `).join('');
-
-      document.getElementById('cook-prev-btn').disabled = idx === 0;
-      const nextBtn = document.getElementById('cook-next-btn');
-      if (idx === steps.length - 1) {
-        nextBtn.textContent = 'Finish Cooking 🎉';
-        nextBtn.onclick = () => { showToast('Dinner is served! 🍽️'); closeCookingMode(); };
-      } else {
-        nextBtn.textContent = 'Next Step →';
-        nextBtn.onclick = () => changeCookStep(1);
-      }
-
-      // All Steps Overview
-      document.getElementById('cook-all-view').innerHTML = steps.map((s, i) => `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-center sm:items-start gap-4 sm:gap-5">
-          <div class="w-32 h-32 sm:w-36 sm:h-36 shrink-0 rounded-xl overflow-hidden bg-slate-100 dark:bg-slate-800 shadow-sm">
-            <img src="images/${meal.id}-step${i + 1}.jpg" alt="Step ${i + 1}" class="w-full h-full object-cover scale-[1.08]"
-              onerror="this.parentElement.classList.add('hidden');" />
-          </div>
-          <div class="flex-1 w-full">
-            <div class="text-xs font-black uppercase tracking-wider text-spice mb-1">Step ${i + 1}</div>
-            <h4 class="text-xl font-black text-forest dark:text-emerald-400 mb-2">${s.title}</h4>
-            <p class="text-base text-slate-700 dark:text-slate-200 leading-relaxed">${s.text}</p>
-            ${s.timers.length ? `
-              <div class="mt-4 flex flex-wrap gap-2">
-                ${s.timers.map(t => `
-                  <button onclick="startNewTimer('${t.label.replace(/'/g, "\\'")}', ${t.mins})"
-                    class="px-4 py-2 rounded-xl bg-spice text-white text-xs sm:text-sm font-extrabold active:scale-95 transition">
-                    ⏱️ Start ${t.mins} min (${t.label})
-                  </button>
-                `).join('')}
+  if (state.cookAllSteps) {
+    footer.classList.add('hidden');
+    content.innerHTML = `
+      ${meal.rice ? riceToggleHTML() : ''}
+      <div class="space-y-4">
+        ${meal.steps.map((_, idx) => {
+          const step = getEffectiveStep(meal, idx, state.servings);
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+              <div class="w-40 h-40 sm:w-36 sm:h-36 rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0 border border-slate-200 dark:border-slate-700">
+                <img src="images/${meal.id}-step${idx + 1}.jpg" alt="${step.title}" class="w-full h-full object-cover scale-[1.08]" onerror="this.parentElement.style.display='none';" />
               </div>
-            ` : ''}
+              <div class="flex-1 text-center sm:text-left">
+                <p class="text-xs font-extrabold uppercase tracking-wider text-orange-500 mb-1">Step ${idx + 1} of ${meal.steps.length}</p>
+                <h3 class="text-xl font-black mb-2">${step.title}</h3>
+                <p class="text-base text-slate-700 dark:text-slate-200 leading-relaxed mb-3">${step.text}</p>
+                ${step.timers && step.timers.length ? `
+                  <div class="flex flex-wrap justify-center sm:justify-start gap-2">
+                    ${step.timers.map(t => `
+                      <button onclick="startTimer('${t.label.replace(/'/g, "\\'")}', ${t.mins})" class="px-4 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-extrabold shadow transition">
+                        ⏱ Start ${t.mins} min (${t.label})
+                      </button>
+                    `).join('')}
+                  </div>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+    return;
+  }
+
+  footer.classList.remove('hidden');
+  const idx = state.cookStep;
+  const step = getEffectiveStep(meal, idx, state.servings);
+
+  content.innerHTML = `
+    <div class="flex items-center justify-between mb-3">
+      <span class="px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 text-xs font-extrabold">Step ${idx + 1} of ${meal.steps.length}</span>
+      <span class="text-xs font-bold text-slate-500 dark:text-slate-400">Scaled for ${state.servings} servings</span>
+    </div>
+
+    ${(idx === 0 && meal.rice) ? riceToggleHTML() : ''}
+
+    <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 sm:p-6 border border-slate-200 dark:border-slate-800 shadow-lg flex flex-col sm:flex-row gap-5 items-center sm:items-start">
+      <div class="w-56 h-56 sm:w-64 sm:h-64 rounded-2xl overflow-hidden bg-slate-200 dark:bg-slate-800 shrink-0 border border-slate-200 dark:border-slate-700 shadow-sm">
+        <img src="images/${meal.id}-step${idx + 1}.jpg" alt="${step.title}" class="w-full h-full object-cover scale-[1.08]" onerror="this.parentElement.style.display='none';" />
+      </div>
+      <div class="flex-1 w-full">
+        <h3 class="text-2xl sm:text-3xl font-black text-emerald-900 dark:text-white mb-3">${step.title}</h3>
+        <p class="text-base sm:text-lg text-slate-700 dark:text-slate-200 leading-relaxed mb-5">${step.text}</p>
+        ${step.timers && step.timers.length ? `
+          <div class="flex flex-wrap gap-2.5">
+            ${step.timers.map(t => `
+              <button onclick="startTimer('${t.label.replace(/'/g, "\\'")}', ${t.mins})" class="px-5 py-3 rounded-2xl bg-orange-600 hover:bg-orange-500 text-white text-sm font-extrabold shadow-md shadow-orange-600/20 transition">
+                ⏱ Start ${t.mins} min (${t.label})
+              </button>
+            `).join('')}
           </div>
-        </div>
-      `).join('');
-    }
+        ` : ''}
+      </div>
+    </div>
 
-    // ---- Screen Wake Lock ----
-    async function toggleWakeLock() {
-      if (!('wakeLock' in navigator)) { showToast('Wake Lock not supported on this browser.'); return; }
-      if (state.wakeLockSentinel) {
-        await releaseWakeLock();
-      } else {
-        try {
-          state.wakeLockSentinel = await navigator.wakeLock.request('screen');
-          state.wakeLockSentinel.addEventListener('release', () => { state.wakeLockSentinel = null; updateWakeLockUI(); });
-          updateWakeLockUI();
-          showToast('Screen will stay awake while cooking');
-        } catch (e) { showToast('Could not activate Wake Lock.'); }
-      }
-    }
+    <!-- Custom Timer Adder -->
+    <div class="mt-4 bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
+      <span class="text-xs font-extrabold text-slate-600 dark:text-slate-300">⏱ Add Custom Timer:</span>
+      <div class="flex items-center gap-2">
+        <input id="customTimerMins" type="number" min="1" max="180" value="5" class="w-16 px-2.5 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-center text-sm font-bold" />
+        <span class="text-xs font-bold text-slate-500">min</span>
+        <button onclick="addCustomTimer()" class="px-3.5 py-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white text-xs font-extrabold transition">+ Custom Timer</button>
+      </div>
+    </div>
+  `;
 
-    async function releaseWakeLock() {
-      if (state.wakeLockSentinel) {
-        try { await state.wakeLockSentinel.release(); } catch (e) {}
-        state.wakeLockSentinel = null;
-        updateWakeLockUI();
-      }
-    }
+  document.getElementById('prevStepBtn').disabled = idx === 0;
+  document.getElementById('nextStepBtn').textContent = idx === meal.steps.length - 1 ? 'Finish & Serve 🎉' : 'Next Step →';
+}
 
-    function updateWakeLockUI() {
-      const active = !!state.wakeLockSentinel;
-      document.getElementById('wake-lock-dot').className = `w-2.5 h-2.5 rounded-full ${active ? 'bg-emerald-400 animate-pulse' : 'bg-slate-500'}`;
-      document.getElementById('wake-lock-text').textContent = `Keep Screen Awake: ${active ? 'On' : 'Off'}`;
-    }
+function toggleCookIngredients() {
+  const drawer = document.getElementById('cookIngredientsDrawer');
+  const isOpening = drawer.classList.contains('hidden');
+  drawer.classList.toggle('hidden');
+  if (isOpening) renderCookIngredientsDrawer();
+}
 
-    function toggleVibration() {
-      state.vibrateEnabled = !state.vibrateEnabled;
-      document.getElementById('vibrate-text').textContent = `Vibrate: ${state.vibrateEnabled ? 'On' : 'Off'}`;
-    }
+function renderCookIngredientsDrawer() {
+  const meal = MEALS.find(m => m.id === state.activeMealId);
+  if (!meal) return;
+  const factor = state.servings / meal.baseServings;
+  document.getElementById('drawerServingsLabel').textContent = `Scaled for ${state.servings} servings`;
+  document.getElementById('drawerIngredientsList').innerHTML = meal.ingredients.map((ing, idx) => {
+    const checked = !!state.checkedIngredients[idx];
+    const scaled = ing.qty !== null ? formatQty(ing.qty * factor, ing.unit) : '';
+    return `
+      <button onclick="toggleIngredientCheck(${idx})" class="w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center gap-2.5 ${
+        checked ? 'opacity-50 line-through bg-slate-100 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800' : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+      }">
+        <span class="w-5 h-5 rounded border-2 flex items-center justify-center text-xs font-bold shrink-0 ${checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-400'}">${checked ? '✓' : ''}</span>
+        <span class="text-sm">${scaled ? `<strong class="text-emerald-600 dark:text-emerald-400">${scaled}</strong> ` : ''}${ing.name}</span>
+      </button>
+    `;
+  }).join('');
+}
 
-    // ---- Offline Web Audio 3-Note Chime ----
-    function playKitchenChime(isTest = false) {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx) audioCtx = new AudioCtx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-
-        const now = audioCtx.currentTime;
-        [523.25, 659.25, 783.99].forEach((freq, i) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + i * 0.18);
-          gain.gain.setValueAtTime(0.001, now + i * 0.18);
-          gain.gain.exponentialRampToValueAtTime(0.35, now + i * 0.18 + 0.03);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.18 + 0.65);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + i * 0.18);
-          osc.stop(now + i * 0.18 + 0.7);
-        });
-
-        if (state.vibrateEnabled && 'vibrate' in navigator) {
-          navigator.vibrate(isTest ? [120] : [200, 100, 200, 100, 300]);
-        }
-        if (isTest) showToast('🔔 Kitchen chime tested!');
-      } catch (e) {
-        if (isTest) showToast('Audio unavailable in this browser.');
-      }
-    }
-
-    // ---- Multi-Timer Engine ----
-    function startNewTimer(label, mins) {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!audioCtx) audioCtx = new AudioCtx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-      } catch (e) {}
-
-      const id = Date.now() + Math.random();
-      const totalSec = Math.max(1, Math.round(mins * 60));
-      state.timers.push({ id, label, totalSec, remainingSec: totalSec, running: true, finished: false });
-      renderTimers();
-      ensureTimerLoop();
-      showToast(`⏱️ Started ${mins} min: ${label}`);
-    }
-
-    function addCustomTimer() {
-      const mins = parseFloat(document.getElementById('custom-timer-mins').value);
-      if (isNaN(mins) || mins <= 0) { showToast('Enter a valid number of minutes.'); return; }
-      startNewTimer(`${mins}m Custom`, mins);
-    }
-
-    function toggleTimerPause(id) {
-      const t = state.timers.find(x => x.id === id);
-      if (!t || t.finished) return;
-      t.running = !t.running;
-      renderTimers();
-    }
-
-    function resetTimer(id) {
-      const t = state.timers.find(x => x.id === id);
-      if (!t) return;
-      t.remainingSec = t.totalSec;
-      t.running = false;
-      t.finished = false;
-      renderTimers();
-    }
-
-    function dismissTimer(id) {
-      state.timers = state.timers.filter(x => x.id !== id);
-      renderTimers();
-    }
-
-    function formatTime(sec) {
-      const h = Math.floor(sec / 3600);
-      const m = Math.floor((sec % 3600) / 60);
-      const s = sec % 60;
-      const mm = String(m).padStart(2, '0');
-      const ss = String(s).padStart(2, '0');
-      return h > 0 ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
-    }
-
-    function ensureTimerLoop() {
-      if (timerInterval) return;
-      timerInterval = setInterval(() => {
-        let anyActive = false, justFinished = false;
-        state.timers.forEach(t => {
-          if (t.running && !t.finished) {
-            anyActive = true;
-            t.remainingSec--;
-            if (t.remainingSec <= 0) {
-              t.remainingSec = 0; t.running = false; t.finished = true; justFinished = true;
-            }
-          }
-        });
-
-        if (justFinished) {
-          playKitchenChime(false);
-          const overlay = document.getElementById('timer-flash-overlay');
-          overlay.classList.remove('animate-flash-overlay');
-          void overlay.offsetWidth;
-          overlay.classList.add('animate-flash-overlay');
-          showToast('🔔 Timer finished!');
-        }
-
-        if (state.timers.length > 0) renderTimers();
-        if (!anyActive && state.timers.every(t => !t.running)) {
-          clearInterval(timerInterval);
-          timerInterval = null;
-        }
-      }, 1000);
-    }
-
-    function renderTimers() {
-      const bar = document.getElementById('active-timers-bar');
-      const list = document.getElementById('active-timers-list');
-      if (!state.timers.length) { bar.classList.add('hidden'); return; }
-      bar.classList.remove('hidden');
-      list.innerHTML = state.timers.map(t => `
-        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl border ${
-          t.finished ? 'bg-spice border-amber-300 animate-pulse' : 'bg-slate-800 border-slate-700'
-        }">
-          <span class="text-xs font-bold max-w-[115px] truncate">${t.label}</span>
-          <span class="font-mono font-black text-sm">${t.finished ? 'DONE!' : formatTime(t.remainingSec)}</span>
-          ${!t.finished ? `<button onclick="toggleTimerPause(${t.id})" class="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold">${t.running ? '⏸' : '▶'}</button>` : ''}
-          <button onclick="resetTimer(${t.id})" class="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-bold" title="Reset">↺</button>
-          <button onclick="dismissTimer(${t.id})" class="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-rose-500 text-xs font-bold" title="Delete">✕</button>
-        </div>
-      `).join('');
-    }
-
-    // =========================================================================
-    // 10. INITIALIZATION
-    // =========================================================================
-    window.addEventListener('DOMContentLoaded', () => {
-      if (localStorage.getItem('moo_dark_mode') === '1') {
-        document.documentElement.classList.add('dark');
-      }
-      updateDarkModeUI();
-      renderMeals();
+// ==================== TIMERS, AUDIO & WAKE LOCK ====================
+let audioCtx = null;
+function playChime(isTest = false) {
+  try {
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (!audioCtx) audioCtx = new AudioContext();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const notes = [587.33, 783.99, 1046.50]; // D5, G5, C6
+    notes.forEach((freq, i) => {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.16);
+      gain.gain.setValueAtTime(0.001, audioCtx.currentTime + i * 0.16);
+      gain.gain.exponentialRampToValueAtTime(0.35, audioCtx.currentTime + i * 0.16 + 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.16 + 0.55);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(audioCtx.currentTime + i * 0.16);
+      osc.stop(audioCtx.currentTime + i * 0.16 + 0.6);
     });
-
-    // Register Service Worker for PWA App Drawer installation
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
+    if (state.vibrate && navigator.vibrate) {
+      navigator.vibrate(isTest ? [120, 60, 120] : [250, 100, 250, 100, 350]);
     }
-  </script>
+    if (isTest) showToast('🔔 Chime tested (uses media volume)');
+  } catch (e) {
+    showToast('Audio blocked — tap screen once first');
+  }
+}
+
+function startTimer(label, mins) {
+  const id = state.timerNextId++;
+  state.timers.push({ id, label, totalSec: mins * 60, remSec: mins * 60, running: true, done: false });
+  renderActiveTimers();
+  showToast(`⏱ Started ${mins} min timer: ${label}`);
+}
+
+function addCustomTimer() {
+  const val = parseInt(document.getElementById('customTimerMins').value, 10);
+  if (!val || val < 1) return;
+  startTimer(`Custom ${val}m`, val);
+}
+
+function toggleTimerRun(id) {
+  const t = state.timers.find(x => x.id === id);
+  if (!t || t.done) return;
+  t.running = !t.running;
+  renderActiveTimers();
+}
+
+function removeTimer(id) {
+  state.timers = state.timers.filter(x => x.id !== id);
+  renderActiveTimers();
+}
+
+setInterval(() => {
+  let changed = false;
+  state.timers.forEach(t => {
+    if (t.running && t.remSec > 0) {
+      t.remSec--;
+      changed = true;
+      if (t.remSec === 0) {
+        t.running = false;
+        t.done = true;
+        playChime(false);
+        const modal = document.getElementById('cookingModal');
+        modal.classList.remove('timer-flash');
+        void modal.offsetWidth;
+        modal.classList.add('timer-flash');
+        showToast(`⏰ Time's up: ${t.label}!`);
+      }
+    }
+  });
+  if (changed) renderActiveTimers();
+}, 1000);
+
+function renderActiveTimers() {
+  const bar = document.getElementById('activeTimersBar');
+  const list = document.getElementById('activeTimersList');
+  if (!state.timers.length) {
+    bar.classList.add('hidden');
+    return;
+  }
+  bar.classList.remove('hidden');
+  list.innerHTML = state.timers.map(t => {
+    const m = Math.floor(t.remSec / 60).toString().padStart(2, '0');
+    const s = (t.remSec % 60).toString().padStart(2, '0');
+    return `
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold border ${
+        t.done
+          ? 'bg-orange-600 text-white border-orange-500 animate-pulse'
+          : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+      }">
+        <span>${t.label}:</span>
+        <span class="font-mono text-sm font-black">${t.done ? 'DONE!' : `${m}:${s}`}</span>
+        ${!t.done ? `<button onclick="toggleTimerRun(${t.id})" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700">${t.running ? '⏸' : '▶'}</button>` : ''}
+        <button onclick="removeTimer(${t.id})" class="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function toggleVibrate() {
+  state.vibrate = !state.vibrate;
+  document.getElementById('vibrateBtn').textContent = `📳 Vibrate: ${state.vibrate ? 'On' : 'Off'}`;
+}
+
+async function toggleWakeLock() {
+  if (state.wakeLock) {
+    releaseWakeLock();
+    return;
+  }
+  try {
+    if ('wakeLock' in navigator) {
+      state.wakeLock = await navigator.wakeLock.request('screen');
+      state.wakeLock.addEventListener('release', () => {
+        state.wakeLock = null;
+        updateWakeUI(false);
+      });
+      updateWakeUI(true);
+      showToast('☀️ Screen will stay awake in Cooking Mode');
+    } else {
+      showToast('Wake Lock not supported in this browser');
+    }
+  } catch (e) {
+    showToast('Could not enable Keep Screen Awake');
+  }
+}
+
+function releaseWakeLock() {
+  if (state.wakeLock) {
+    state.wakeLock.release().catch(() => {});
+    state.wakeLock = null;
+  }
+  updateWakeUI(false);
+}
+
+function updateWakeUI(on) {
+  const dot = document.getElementById('wakeDot');
+  const lbl = document.getElementById('wakeLabel');
+  if (!dot || !lbl) return;
+  dot.className = `w-2 h-2 rounded-full ${on ? 'bg-emerald-400' : 'bg-slate-500'}`;
+  lbl.textContent = `Keep Screen Awake: ${on ? 'On' : 'Off'}`;
+}
+
+// ==================== SHOPPING LIST ====================
+function selectShopWeek(w) {
+  state.shopWeek = w;
+  renderShop();
+}
+
+function toggleShopItem(key) {
+  state.shopChecked[key] = !state.shopChecked[key];
+  localStorage.setItem('moo_shop_checked', JSON.stringify(state.shopChecked));
+  renderShop();
+}
+
+function clearShopWeek() {
+  const prefix = `w${state.shopWeek}-`;
+  Object.keys(state.shopChecked).forEach(k => {
+    if (k.startsWith(prefix)) delete state.shopChecked[k];
+  });
+  localStorage.setItem('moo_shop_checked', JSON.stringify(state.shopChecked));
+  renderShop();
+  showToast(`Cleared Week ${state.shopWeek} checkboxes`);
+}
+
+function copyShopWeek() {
+  const data = SHOPPING_LISTS[state.shopWeek];
+  let txt = `🛒 Moo-eal Prep — Week ${state.shopWeek} Lidl Shop\n\n`;
+  Object.entries(data.aisles).forEach(([aisle, items]) => {
+    txt += `${aisle.toUpperCase()}\n`;
+    items.forEach((item, i) => {
+      const k = `w${state.shopWeek}-${aisle}-${i}`;
+      txt += `${state.shopChecked[k] ? '✅' : '☐'} ${item}\n`;
+    });
+    txt += '\n';
+  });
+  navigator.clipboard.writeText(txt).then(() => showToast('📋 Shopping list copied!')).catch(() => showToast('Could not copy'));
+}
+
+function renderShop() {
+  document.getElementById('shopWeekPills').innerHTML = [1, 2, 3, 4].map(w => `
+    <button onclick="selectShopWeek(${w})" class="px-4 py-2 rounded-xl text-sm font-bold shrink-0 transition ${
+      state.shopWeek === w
+        ? 'bg-slate-900 dark:bg-white text-white dark:text-slate-900 shadow'
+        : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300'
+    }">Week ${w}</button>
+  `).join('');
+
+  const data = SHOPPING_LISTS[state.shopWeek];
+  let total = 0, done = 0;
+  Object.entries(data.aisles).forEach(([aisle, items]) => {
+    items.forEach((_, i) => {
+      total++;
+      if (state.shopChecked[`w${state.shopWeek}-${aisle}-${i}`]) done++;
+    });
+  });
+  const pct = total ? Math.round((done / total) * 100) : 0;
+
+  document.getElementById('shopContainer').innerHTML = `
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4 mb-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-lg font-extrabold">Week ${state.shopWeek} Lidl Checklist</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">${done} of ${total} items in trolley (${pct}%)</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <a href="${data.pdf}" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">📄 PDF</a>
+          <button onclick="copyShopWeek()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">📋 Copy</button>
+          <button onclick="clearShopWeek()" class="px-3 py-1.5 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-xs font-bold">Clear</button>
+        </div>
+      </div>
+      <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden mb-3">
+        <div class="h-full bg-emerald-500 transition-all duration-300" style="width:${pct}%"></div>
+      </div>
+      <div class="text-xs text-slate-500 dark:text-slate-400 space-y-0.5">
+        ${data.menu.map(line => `<p>• ${line}</p>`).join('')}
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      ${Object.entries(data.aisles).map(([aisle, items]) => `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-4">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-orange-500 mb-3">${aisle}</h3>
+          <div class="space-y-1.5">
+            ${items.map((item, i) => {
+              const k = `w${state.shopWeek}-${aisle}-${i}`;
+              const checked = !!state.shopChecked[k];
+              return `
+                <button onclick="toggleShopItem('${k.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2.5 rounded-xl border transition flex items-center gap-2.5 ${
+                  checked
+                    ? 'bg-slate-100/70 dark:bg-slate-800/40 border-slate-200 dark:border-slate-800 opacity-50 line-through'
+                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700/70'
+                }">
+                  <span class="w-5 h-5 rounded-md border-2 flex items-center justify-center text-xs font-black shrink-0 ${
+                    checked ? 'bg-emerald-500 border-emerald-500 text-white' : 'border-slate-300 dark:border-slate-600'
+                  }">${checked ? '✓' : ''}</span>
+                  <span class="text-sm font-medium">${item}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+// ==================== SPICE JARS ====================
+function setSpiceScale(s) {
+  state.spiceScale = s;
+  renderSpices();
+}
+
+function renderSpices() {
+  document.querySelectorAll('#spiceScaleBtns button').forEach(btn => {
+    const active = parseFloat(btn.dataset.scale) === state.spiceScale;
+    btn.className = `px-3 py-1.5 rounded-lg text-xs font-bold transition ${
+      active ? 'bg-orange-600 text-white shadow' : 'text-slate-600 dark:text-slate-300'
+    }`;
+  });
+
+  document.getElementById('spicesGrid').innerHTML = SPICE_BLENDS.map(b => `
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden flex flex-col">
+      <div class="p-4 bg-gradient-to-r ${b.color} text-white flex items-center justify-between gap-2">
+        <div>
+          <h3 class="font-extrabold text-base">${b.name}</h3>
+          <p class="text-[11px] opacity-90">Yield: ~${Math.round(b.yieldG * state.spiceScale)}g • Salt-Free + MSG</p>
+        </div>
+        <a href="${b.pdf}" target="_blank" rel="noopener" class="px-2.5 py-1.5 rounded-xl bg-black/25 hover:bg-black/40 text-[11px] font-bold shrink-0 transition">📄 PDF</a>
+      </div>
+      <div class="p-4 space-y-3 flex-1">
+        <div class="grid grid-cols-2 gap-1.5">
+          ${b.ingredients.map(i => `
+            <div class="px-2.5 py-1.5 rounded-xl bg-slate-50 dark:bg-slate-800/80 text-xs flex items-center justify-between gap-1">
+              <span class="truncate text-slate-600 dark:text-slate-300">${i.name}</span>
+              <strong class="text-emerald-600 dark:text-emerald-400 shrink-0">${Math.round(i.qty * state.spiceScale)}g</strong>
+            </div>
+          `).join('')}
+        </div>
+        <ol class="text-xs text-slate-600 dark:text-slate-300 space-y-1.5 list-decimal list-inside pt-1">
+          ${b.steps.map(s => `<li class="leading-relaxed">${s}</li>`).join('')}
+        </ol>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ==================== INIT & PWA ====================
+initTheme();
+switchTab('meals');
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  });
+}
+</script>
 </body>
 </html>
